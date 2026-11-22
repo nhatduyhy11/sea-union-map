@@ -99,3 +99,29 @@ uv run python tools/socket_log/sea_socket/report.py --crawl <run> --snapshot [--
   "Lịch sử lưu bị thiếu", click → toast lỗi. Ngày chưa tới: nút xám, disable.
 - Event 2026 thiếu snapshot 26 + 27 (không kịp chụp); `sea-live.261027-*.json`
   ở trên chưa đưa vào thư mục snapshot.
+
+
+### Phát diễn biến bản đồ
+
+Nút Play bên phải dãy ngày phát các snapshot có sẵn của cụm và đợt đang chọn,
+từ ngày đầu có dữ liệu tới ngày cuối có dữ liệu. Cần ít nhất hai bản lưu;
+ngày thiếu được ghi rõ và bỏ qua, không nối live hoặc lấy dữ liệu đợt khác.
+
+Ngày đầu dựng từ bốn căn cứ rồi lan qua đường nối tới các đảo đang sở hữu.
+Các ngày tiếp theo, claim lan từ phần lãnh thổ còn giữ và loss rút theo đường
+về phần còn giữ trên cùng timeline. Tại đảo đổi phe, màu cũ được giữ tới khi
+luồng của phe mới tới. Đây là chuyển cảnh giữa các snapshot, không xác định
+thứ tự trận đánh hoặc nguyên nhân mất đảo trong ngày.
+
+Mỗi ngày mặc định 3 giây; có thể chọn 2 hoặc 4 giây trước khi phát. Progress
+bên cạnh legend bốn phe fill rồi reset từng ngày; hết lượt giữ snapshot cuối
+và progress 100%, không tự lặp. Có Pause/Resume, Stop và Replay. Đổi ngày,
+cụm hoặc đợt sẽ huỷ lượt phát; bấm đảo sẽ chốt snapshot đích rồi mở chi tiết.
+Pan/zoom được giữ, filter và popover tạm không áp dụng khi đang phát. Tab nền
+tự tạm dừng; reduced motion chuyển trạng thái ở ranh giới ngày.
+
+Lập lịch chuyển cảnh nằm trong
+[`historyPlayback.ts`](../../src/domain/historyPlayback.ts), quản lý phiên phát
+trong [`stores/historyPlayback.ts`](../../src/stores/historyPlayback.ts),
+còn clock đồng bộ node/edge/progress trong
+[`useHistoryClock.ts`](../../src/components/map/useHistoryClock.ts).
