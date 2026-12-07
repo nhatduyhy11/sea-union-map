@@ -12,6 +12,11 @@ dependencies = [
 [tool.uv]
 package = false
 
+[tool.basedpyright]
+extraPaths = ["tools/socket_log", "scripts"]
+venvPath = "."
+venv = ".venv"
+
 [dependency-groups]
 dev = [
     "ruff>=0.17.3",

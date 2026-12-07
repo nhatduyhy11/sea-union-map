@@ -159,6 +159,12 @@ truyền `--event-start YYMMDD`. Cụm lấy từ nhân vật đăng nhập; `--
 có thể chặn chạy nhầm cụm. `meta.json` ghi cả `server` và `event_start` để re-dump.
 Tool `brief_backfill.py` cũ đã retire; dùng crawler với `--rebuild-info-cache`.
 
+`scripts/fullcrawl.py` cũng nhận `--event-start YYMMDD --no-dump` để tạo cache
+trước ngày thi đấu khi game đã trả dữ liệu đợt mới. Trong đợt, bỏ hai flag để
+tự chọn đợt theo lịch và xuất snapshot; trước 10:00 giờ VN ngày đầu đợt vẫn
+cần override vì ngày crawl còn thuộc hôm trước. Wrapper kiểm tra đợt một lần
+trước khi chạy các acc và dùng cùng khóa đợt cho cả loạt.
+
 Migration một lần cho data đã lưu (đã chạy khi chuyển format, không cần dùng ở
 đợt mới):
 

@@ -64,7 +64,13 @@ uv run python scripts/fullcrawl.py /path/to/auth.json \
  --headless --timeout-min 10
 uv run python scripts/fullcrawl.py /path/to/auth.json --only 'a@x.com,b@x.com'
 uv run python scripts/fullcrawl.py /path/to/auth.json --fail-fast        # dừng cả loạt khi 1 acc FAIL
+
+# Tạo cache trước đợt 07–13/12, không xuất snapshot ngày thi đấu
+uv run python scripts/fullcrawl.py /path/to/auth.json --event-start 261207 --no-dump --headless
 ```
+
+Trong đợt, bỏ `--event-start` để tự chọn theo lịch; bỏ `--no-dump` để xuất snapshot như thường.
+Ngày crawl đổi lúc 10:00 giờ VN, nên trước 10:00 ngày đầu đợt vẫn cần `--event-start`.
 
 Log mỗi lần chạy: `.tmp/fullcrawl.<yymmdd_HHMMSS>.log`.
 
