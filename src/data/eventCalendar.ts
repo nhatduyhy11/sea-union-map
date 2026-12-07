@@ -11,7 +11,7 @@
 // theo giờ VN.
 
 // Ngày đầu từng đợt, tăng dần.
-export const EVENT_ROUNDS = ["261026", "261116"] as const;
+export const EVENT_ROUNDS = ["261026", "261116", "261207"] as const;
 export const EVENT_LENGTH_DAYS = 7;
 
 const VN_OFFSET_HOURS = 7;

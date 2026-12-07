@@ -49,6 +49,10 @@ test("rounds span 7 days from their first day", () => {
   assert.equal(roundOf("261102"), null);
   assert.equal(roundOf("261116"), "261116");
   assert.equal(roundOf("261122"), "261116");
+  assert.equal(roundOf("261206"), null);
+  assert.equal(roundOf("261207"), "261207");
+  assert.equal(roundOf("261213"), "261207");
+  assert.equal(roundOf("261214"), null);
   assert.equal(currentRoundOf("261020"), "261026");
   assert.equal(currentRoundOf("261110"), "261026");
   assert.equal(currentRoundOf("261118"), "261116");
@@ -104,5 +108,17 @@ test("battleCountdown targets close, next open, or ended", () => {
   assert.deepEqual(at("2026-11-22T22:00:00+07:00"), {
     phase: "ended",
     round: "261116",
+  });
+  assert.deepEqual(at("2026-12-05T06:18:00+07:00"), {
+    phase: "closed",
+    target: target("2026-12-07T10:00:00+07:00"),
+  });
+  assert.deepEqual(at("2026-12-07T10:00:00+07:00"), {
+    phase: "open",
+    target: target("2026-12-07T22:00:00+07:00"),
+  });
+  assert.deepEqual(at("2026-12-13T22:00:00+07:00"), {
+    phase: "ended",
+    round: "261207",
   });
 });
