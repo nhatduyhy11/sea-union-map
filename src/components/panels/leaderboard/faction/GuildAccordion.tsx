@@ -144,6 +144,7 @@ function MemberList({
               player={{ id: member.id, name: member.name, faction: faction.id }}
               faction={faction}
               nodeCount={member.nodes}
+              power={member.power}
             />
             <b>{number(member.score)}</b>
           </div>
@@ -164,6 +165,7 @@ function MemberList({
               player={{ id: member.id, name: member.name, faction: faction.id }}
               faction={faction}
               nodeCount={member.nodes}
+              power={member.power}
             />
             <b>{number(member.score)}</b>
           </button>

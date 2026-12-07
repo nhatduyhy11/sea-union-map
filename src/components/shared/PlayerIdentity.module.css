@@ -12,7 +12,7 @@
   flex: 1;
 }
 
-/* LC sau "Tên |" (BXH cá nhân): icon nắm đấm + số, nhỏ hơn tên 2px, màu
+/* LC sau "Tên |": icon nắm đấm + số, nhỏ hơn tên 2px, màu
    secondary. align baseline (không center) để baseline LC cùng baseline tên —
    inline-flex + icon đầu dòng mặc định lấy đáy icon làm baseline, cả cụm
    bị đẩy nổi lên. */

@@ -9,7 +9,7 @@ export interface PlayerIdentityProps {
   player?: Player;
   faction?: Faction;
   nodeCount?: number;
-  // Lực chiến player (brief). Inline mode: đuôi "| [HandFist] lc" sau tên; stacked mode: bỏ qua.
+  // Lực chiến player: đuôi "| [HandFist] lc" sau tên.
   power?: number;
   // BXH cá nhân: một dòng "Tên | LC" chữ đen — phe chỉ còn qua màu avatar.
   inline?: boolean;
@@ -76,6 +76,15 @@ export function PlayerIdentity({
       </span>
       <div className={styles.playerName}>
         {name}
+        {power ? (
+          <>
+            {" | "}
+            <span className={styles.power}>
+              <HandFist size={10} />
+              {compact(power)}
+            </span>
+          </>
+        ) : null}
         <small style={{ color: factionTextColor(color) }}>
           {meta.join(" · ")}
         </small>
