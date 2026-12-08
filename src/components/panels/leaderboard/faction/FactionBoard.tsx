@@ -34,7 +34,14 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
     const sortBy = sortByScore ? "score" : "power";
     return factions.map((entry) => ({
       ...entry,
-      guilds: sortGuilds(entry.guilds, sortBy),
+      guilds: sortGuilds(entry.guilds, sortBy).map((guild) => ({
+        ...guild,
+        members: [...guild.members].sort((a, b) =>
+          sortByScore
+            ? b.score - a.score
+            : (b.power ?? 0) - (a.power ?? 0) || b.score - a.score
+        ),
+      })),
     }));
   }, [factions, sortByScore]);
 
@@ -72,14 +79,14 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
       <div className={shared.sortBar}>
         <label
           className={shared.sortOption}
-          title="Bật: sắp xếp guild theo Điểm ST. Tắt: mặc định sắp xếp theo Lực chiến (LC)."
+          title="Bật: sắp xếp bang và member theo Điểm ST giảm dần. Tắt: mặc định sắp xếp cả bang và member theo Lực chiến (LC) giảm dần."
         >
           <input
             type="checkbox"
             checked={sortByScore}
             onChange={(event) => setSortByScore(event.target.checked)}
           />
-          Sắp xếp Bang theo điểm
+          Sắp xếp theo điểm
         </label>
       </div>
       {faction ? (
