@@ -18,6 +18,24 @@
   transition: opacity 0.2s;
 }
 
+/* Mọi popup dùng độ mờ nền như node trung lập, kể cả đảo đã có chủ. */
+.island > [data-node-stats] {
+  opacity: var(--neutral-opacity, 0.4);
+}
+
+.island:hover > [data-node-stats],
+.island:focus-within > [data-node-stats],
+.island.active > [data-node-stats],
+.island.linked > [data-node-stats],
+.island.hot > [data-node-stats] {
+  opacity: 1;
+}
+
+/* Filter vẫn làm mờ cả popup của node không khớp. */
+.island.dim > [data-node-stats] {
+  opacity: 0.1;
+}
+
 /* Lớp lót đặc màu nền canvas, cùng hình ô kim cương với icon (MarkerGlyph
    .islandIcon): icon mờ (trung lập / khóa / dim) vẫn che route thay vì để
    nét nối lộ xuyên qua. Trung tâm 4 là ảnh, không lót. */

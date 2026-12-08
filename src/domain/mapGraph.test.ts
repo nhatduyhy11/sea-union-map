@@ -5,6 +5,32 @@ import { buildMapEdges } from "./buildMapEdges";
 import { buildMapNodes, matchNodeIds } from "./buildMapNodes";
 import type { Island } from "../types";
 import { contributions, factions, islands } from "./testFixtures";
+import { layoutNodes } from "../data/map-layout";
+
+test("All-stats popups paint above lower neighbors regardless of input order", () => {
+  const ids = ["1-11", "2-14", "2-7", "1-8"];
+  const nearby: Island[] = layoutNodes
+    .filter((node) => ids.includes(node.id))
+    .map((node) => ({ ...node, owner: null, claimThreshold: 1 }));
+  const project = (input: Island[], showAll: boolean) =>
+    new Map(
+      buildMapNodes(
+        input,
+        new Map(),
+        new Map(),
+        new Set(),
+        factions,
+        { selected: null, pinned: new Set(), showAll, matched: null },
+        { openIsland: () => {}, togglePin: () => {} }
+      ).map((node) => [node.id, node.zIndex!])
+    );
+  const layers = project(nearby, true);
+  assert.ok(layers.get("1-11")! > layers.get("2-14")!);
+  assert.ok(layers.get("2-7")! > layers.get("1-8")!);
+  const reversed = project([...nearby].reverse(), true);
+  for (const id of ids) assert.equal(layers.get(id), reversed.get(id));
+  assert.ok([...project(nearby, false).values()].every((layer) => layer === 1));
+});
 
 test("Map projection keeps pinning independent from global stats and filtering", () => {
   const scoresByNode = new Map(

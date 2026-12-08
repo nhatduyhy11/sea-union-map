@@ -53,6 +53,7 @@ export function NodeStats({
 
   return (
     <div
+      data-node-stats
       className={`${styles.nodeStats} ${
         tint ? (hasOwner ? styles.tinted : styles.claimable) : ""
       } ${pinned ? styles.pinned : ""} ${bossImage ? styles.hasBoss : ""}`}

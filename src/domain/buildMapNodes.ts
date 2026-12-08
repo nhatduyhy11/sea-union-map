@@ -76,14 +76,28 @@ export function buildMapNodes(
   actions: MapGraphActions,
   canvasIconByNode: ReadonlyMap<string, CanvasIcon> = new Map()
 ): AppNode[] {
+  // Popups extend downward. With all stats visible, upper nodes must paint
+  // above lower nodes so their popups aren't covered by a neighbor's marker.
+  // Rank by position rather than input order (tier/id order is not spatial).
+  const statsLayers = new Map(
+    [...islands]
+      .sort(
+        (a, b) =>
+          b.position.y - a.position.y ||
+          b.position.x - a.position.x ||
+          a.id.localeCompare(b.id)
+      )
+      .map((island, index) => [island.id, 10 + index])
+  );
   return islands.map((island) => {
     const front = frontlineByNode.get(island.id);
     return {
       id: island.id,
       type: "island" as const,
       position: island.position,
-      zIndex:
-        state.showAll || state.pinned.has(island.id)
+      zIndex: state.showAll
+        ? statsLayers.get(island.id)
+        : state.pinned.has(island.id)
           ? 10
           : island.id === state.selected
             ? 5
