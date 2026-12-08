@@ -79,7 +79,13 @@ export function MarkerGlyph({
         {
           "--faction":
             data.factionInfo?.color ?? "var(--history-neutral, #9caeb9)",
-          opacity: layer && !data.owner ? "var(--neutral-opacity, 0.4)" : 1,
+          // Normal markers use the parent node's opacity (filter/lock/neutral).
+          // Only history layers need their own ownership opacity.
+          opacity: layer
+            ? !data.owner
+              ? "var(--neutral-opacity, 0.4)"
+              : 1
+            : undefined,
         } as CSSProperties
       }
     >
