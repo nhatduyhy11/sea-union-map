@@ -103,6 +103,30 @@ export function battleCountdown(at: Date): BattleCountdown {
   return { phase: "ended", round: past ?? EVENT_ROUNDS[0] };
 }
 
+// Lịch mở khóa đảo trong đợt — game (CampGVGLO.unlockTime) mở đảo lúc 0h ngày
+// thứ `unlockTime` của đợt: cụm 1 ngày 1, cụm 2 ngày 2, cụm 3 ngày 4, trung
+// tâm ngày 6; căn cứ luôn mở. Chiến trường 10:00 mới mở nên theo day key
+// (10:00 → 10:00) đảo mở trọn ngày đó. Key = layout tier (map-layout.ts).
+const UNLOCK_DAY_BY_TIER: Record<number, number> = { 1: 1, 2: 2, 3: 4, 4: 6 };
+
+// Ngày mở khóa (day key) của đảo tier `tier` trong đợt `round`; null = căn cứ
+// hoặc tier không có lịch (luôn mở).
+export function unlockDayOf(round: string, tier: number | undefined) {
+  const nth = tier === undefined ? undefined : UNLOCK_DAY_BY_TIER[tier];
+  return nth && nth > 1 ? addDays(round, nth - 1) : null;
+}
+
+// Ngày mở khóa nếu đảo vẫn đang khóa ở ngày `day` của đợt `round`, ngược lại
+// null. `day` null (live ngoài lịch event) → coi như mở hết.
+export function lockedUntil(
+  round: string,
+  day: string | null,
+  tier: number | undefined
+): string | null {
+  const unlock = unlockDayOf(round, tier);
+  return unlock && day !== null && day < unlock ? unlock : null;
+}
+
 // "261028" → "28" (nhãn nút) / "28/10" (tooltip, toast).
 export const dayOfMonth = (day: string) => day.slice(4);
 export const dayLabel = (day: string) => `${day.slice(4)}/${day.slice(2, 4)}`;

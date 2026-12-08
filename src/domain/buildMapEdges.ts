@@ -33,7 +33,9 @@ export function buildMapEdges(
   neutralColor = "#9caeb9",
   neutralOpacity = 0.5,
   // nodeId → phe đang đe dọa node cần thủ / tranh chấp.
-  attackerByNode: ReadonlyMap<string, string> = new Map()
+  attackerByNode: ReadonlyMap<string, string> = new Map(),
+  // Node còn khóa ở ngày đang xem — route chạm node khóa vẽ nét đứt mờ.
+  lockedIds: ReadonlySet<string> = new Set()
 ): Edge<RouteEdgeData>[] {
   const byId = new Map(islands.map((island) => [island.id, island]));
   const factionColor = (id: string | undefined) => {
@@ -58,6 +60,17 @@ export function buildMapEdges(
       type: "route",
       selectable: false,
     };
+
+    if (lockedIds.has(route.source) || lockedIds.has(route.target))
+      return {
+        ...base,
+        style: {
+          stroke: neutralColor,
+          strokeWidth: 4,
+          opacity: filterActive ? 0.04 : 0.25,
+          strokeDasharray: "4 12",
+        },
+      };
 
     // Một đầu chỉ tính bị đe dọa qua route này khi đầu kia do chính phe đe
     // dọa own — route nội phe không vẽ. Một chiều: màu phe đe dọa xen

@@ -1,9 +1,10 @@
 import { useMemo } from "react";
+import { lockedUntil as lockedUntilDay } from "../../data/eventCalendar";
 import { factions } from "../../data/factions";
 import { buildMapEdges } from "../../domain/buildMapEdges";
 import { buildMapNodes, matchNodeIds } from "../../domain/buildMapNodes";
 import { openIsland } from "../../stores/commands";
-import { useMapData } from "../../stores/dataset";
+import { useDataset, useMapData } from "../../stores/dataset";
 import { useDebug } from "../../stores/debug";
 import { useMapView } from "../../stores/mapView";
 import { useSelection } from "../../stores/selection";
@@ -24,6 +25,8 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
   const debug = useDebug((state) => state.debug);
   const neutralColor = useDebug((state) => state.neutralColor);
   const neutralOpacity = useDebug((state) => state.neutralOpacity);
+  const round = useDataset((state) => state.round);
+  const day = useDataset((state) => state.day);
   const {
     nodeIdsByGuild,
     nodeIdsByPlayer,
@@ -39,6 +42,16 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
     leaderboard,
   } = useMapData();
 
+  // Đảo còn khóa ở ngày đang xem (lịch mở theo tier) → id → ngày mở.
+  const lockedUntil = useMemo(() => {
+    const locked = new Map<string, string>();
+    for (const island of ownedIslands) {
+      if (island.base) continue;
+      const unlock = lockedUntilDay(round, day, island.tier);
+      if (unlock) locked.set(island.id, unlock);
+    }
+    return locked;
+  }, [ownedIslands, round, day]);
   // Node ids được highlight — dim phần còn lại. Highlight trực tiếp (chi
   // tiết căn cứ) thắng filter guild/player.
   const matched = useMemo(
@@ -75,7 +88,15 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
         frontlineByNode,
         defendNodeIds,
         factions,
-        { selected, pinned, showAll, matched, debug, playerHighlight },
+        {
+          selected,
+          pinned,
+          showAll,
+          matched,
+          lockedUntil,
+          debug,
+          playerHighlight,
+        },
         { openIsland, togglePin },
         canvasIconByNode
       ),
@@ -89,6 +110,7 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
       pinned,
       showAll,
       matched,
+      lockedUntil,
       debug,
       playerHighlight,
       togglePin,
@@ -106,7 +128,8 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
         neutralColor,
         // Edge neutral đậm hơn node: opacity mặc định 0.55 → 0.6875.
         Math.min(1, neutralOpacity * 1.25),
-        attackerByNode
+        attackerByNode,
+        new Set(lockedUntil.keys())
       ),
     [
       routes,
@@ -115,6 +138,7 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
       neutralColor,
       neutralOpacity,
       attackerByNode,
+      lockedUntil,
     ]
   );
   return useHistoryGraph(nodes, edges);

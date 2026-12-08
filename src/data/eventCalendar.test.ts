@@ -7,9 +7,11 @@ import {
   dayLabel,
   dayOfMonth,
   eventDayOf,
+  lockedUntil,
   roundDays,
   roundLabel,
   roundOf,
+  unlockDayOf,
 } from "./eventCalendar";
 
 // Rule quy ngày snapshot: 22:00 → trước 10:00 hôm sau tính là ngày trước;
@@ -121,4 +123,22 @@ test("battleCountdown targets close, next open, or ended", () => {
     phase: "ended",
     round: "261207",
   });
+});
+
+// Game mở cụm 1 ngày 1, cụm 2 ngày 2, cụm 3 ngày 4, trung tâm ngày 6.
+test("island unlock schedule per tier", () => {
+  assert.equal(unlockDayOf("261116", 1), null);
+  assert.equal(unlockDayOf("261116", undefined), null);
+  assert.equal(unlockDayOf("261116", 2), "261117");
+  assert.equal(unlockDayOf("261116", 3), "261119");
+  assert.equal(unlockDayOf("261116", 4), "261121");
+  assert.equal(unlockDayOf("261026", 4), "261031");
+
+  assert.equal(lockedUntil("261116", "261116", 2), "261117");
+  assert.equal(lockedUntil("261116", "261117", 2), null);
+  assert.equal(lockedUntil("261116", "261118", 3), "261119");
+  assert.equal(lockedUntil("261116", "261119", 3), null);
+  assert.equal(lockedUntil("261116", "261120", 4), "261121");
+  assert.equal(lockedUntil("261116", "261122", 4), null);
+  assert.equal(lockedUntil("261116", null, 4), null);
 });

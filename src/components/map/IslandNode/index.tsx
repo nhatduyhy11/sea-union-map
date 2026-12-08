@@ -37,6 +37,7 @@ export function IslandNode({ data }: NodeProps<AppNode>) {
     linked && styles.linked,
     data.active && styles.active,
     data.matched && styles.hot,
+    data.lockedUntil && styles.locked,
     data.dim && styles.dim,
   ]
     .filter(Boolean)

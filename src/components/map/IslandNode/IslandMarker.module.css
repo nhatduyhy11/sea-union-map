@@ -78,3 +78,19 @@
   /* Includes the center artwork extending beyond the node box. */
   overflow: visible;
 }
+
+/* Đảo chưa mở khóa: icon / ảnh trung tâm xám hoá. */
+.lockedGlyph {
+  filter: grayscale(1);
+}
+
+.lockBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: var(--text-muted, #8a9aa5);
+  background: color-mix(in srgb, var(--surface, #ffffff) 85%, transparent);
+}

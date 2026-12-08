@@ -108,6 +108,9 @@ export type IslandNodeData = Island & {
   // Node cần thủ (canvasIcon "defend" — điểm owner dưới trung vị của phe mà
   // giáp ranh phe khác): icon shield-alert + fill màu phe nhạt.
   defend?: boolean;
+  // Đảo chưa mở khóa ở ngày đang xem — day key ngày mở (eventCalendar
+  // lockedUntil). Xám + ổ khóa + nhãn ngày mở.
+  lockedUntil?: string;
   debug?: boolean;
   // Đóng góp của player đang lọc trên đảo (dùng để highlight thanh điểm phe).
   playerHighlight?: {

@@ -48,6 +48,8 @@ export interface MapGraphState {
   showAll: boolean;
   // Node ids được filter guild/player highlight; null = all (không dim gì).
   matched: Set<string> | null;
+  // Node id → day key ngày mở, cho đảo còn khóa ở ngày đang xem.
+  lockedUntil?: ReadonlyMap<string, string>;
   debug?: boolean;
   playerHighlight?: {
     faction: string;
@@ -98,6 +100,7 @@ export function buildMapNodes(
         matched: state.matched?.has(island.id) ?? false,
         frontline: front && { rival: front.rival, ratio: front.ratio },
         defend: defendNodeIds.has(island.id),
+        lockedUntil: state.lockedUntil?.get(island.id),
         debug: state.debug,
         playerHighlight: state.playerHighlight
           ? {
