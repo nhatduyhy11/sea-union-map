@@ -4,6 +4,17 @@ import { MAP_ORIGIN, bases, center, chains, inner, outer } from "./map-coords";
 
 // Traced pixels are scaled up so nodes have room to breathe on the canvas.
 const MAP_SCALE = 2;
+// Canvas-pixel offsets keep the two inner clusters clear of outer-node popups.
+const CLUSTER_Y_OFFSET: Readonly<Record<string, number>> = {
+  "2-1": -44,
+  "2-7": -44,
+  "2-29": -44,
+  "2-48": -44,
+  "2-11": 44,
+  "2-13": 44,
+  "2-14": 44,
+  "2-16": 44,
+};
 const position = (x: number, y: number): Position => ({
   x: (x - MAP_ORIGIN.x) * MAP_SCALE,
   y: (y - MAP_ORIGIN.y) * MAP_SCALE,
@@ -14,7 +25,10 @@ const indexed = (
 ): LayoutNode[] =>
   rows.map(([index, x, y]) => ({
     id: `${tier}-${index}`,
-    position: position(x, y),
+    position: {
+      ...position(x, y),
+      y: position(x, y).y + (CLUSTER_Y_OFFSET[`${tier}-${index}`] ?? 0),
+    },
     name: `Đảo ${tier}-${index}`,
     tier,
   }));
