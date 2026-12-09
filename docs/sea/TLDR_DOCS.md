@@ -17,6 +17,8 @@ pnpm run build:analyze    # build + bundle visualizer
 pnpm run format           # prettier --write .
 pnpm run format:check     # prettier --check .
 pnpm run loc              # thống kê LOC file > 100 dòng → scripts/loc-report.md (node scripts/loc.mjs [min])
+pnpm run snap             # move snapshots/<YYMMDD hôm nay>/517.json → src/data/sea-live.json, copy → public/sea-live-dev.json
+                          # (pnpm run snap <server> <day> [--dry-run])
 ```
 
 Trước khi commit: `pnpm run typecheck && pnpm run format:check`.
