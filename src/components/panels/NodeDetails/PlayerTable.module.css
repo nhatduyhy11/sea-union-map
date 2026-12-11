@@ -19,6 +19,12 @@
   gap: 5px;
 }
 
+/* Dòng tổng điểm / số người: chỉ panel chi tiết truyền `total`; bảng xếp hạng
+   dùng header "ĐIỂM" nên giữ màu muted của .tableHead. */
+.total {
+  color: var(--text-primary, #2a3740);
+}
+
 .sortButton {
   display: inline-flex;
   align-items: center;

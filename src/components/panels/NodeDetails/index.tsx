@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Pin, X } from "lucide-react";
 import { bossImageUrl } from "../../../data/nodeBosses";
-import { number, millions } from "../../../utils/format";
+import { millions } from "../../../utils/format";
 import { FactionScoreBars } from "../../shared/faction/FactionScoreBars";
 import { PlayerTable } from "./PlayerTable";
 import styles from "./NodeDetails.module.css";
@@ -22,9 +22,6 @@ export function NodeDetails({
 }: NodeDetailsProps) {
   const { island, owner, scores, total, attackers } = details;
   const [selectedFaction, setSelectedFaction] = useState<string | null>(null);
-  const visibleAttackers = selectedFaction
-    ? attackers.filter((entry) => entry.faction === selectedFaction)
-    : attackers;
   // Server cắt bảng người/node ở top-20 — đủ 20 row mà tổng điểm các row chưa
   // sát tổng điểm node (chênh >1%) là còn người ngoài bảng: đếm kèm "(+)".
   // Khi dump thiếu điểm node server, total tự tính từ các row nên luôn khớp.
@@ -76,26 +73,23 @@ export function NodeDetails({
           </span>
         </h2>
       </div>
-      <div className={styles.sectionTitle}>
-        Điểm các phe<span>{number(total)} tổng</span>
+      <div className={styles.factionScores}>
+        <FactionScoreBars
+          scores={scores}
+          total={total}
+          previousScores={details.previousScores}
+          selectedFaction={selectedFaction}
+          onFactionClick={(id) =>
+            setSelectedFaction((current) => (current === id ? null : id))
+          }
+        />
       </div>
-      <FactionScoreBars
-        scores={scores}
+      <PlayerTable
+        attackers={attackers}
+        faction={selectedFaction}
         total={total}
-        previousScores={details.previousScores}
-        selectedFaction={selectedFaction}
-        onFactionClick={(id) =>
-          setSelectedFaction((current) => (current === id ? null : id))
-        }
+        attackersTruncated={attackersTruncated}
       />
-      <div className={styles.sectionTitle}>
-        Người chơi tấn công
-        <span>
-          {visibleAttackers.length}
-          {attackersTruncated && "(+)"} người
-        </span>
-      </div>
-      <PlayerTable attackers={attackers} faction={selectedFaction} />
       <button
         className={`${styles.pinDetail} ${pinned ? styles.isPinned : ""}`}
         onClick={() => onTogglePin(island.id)}

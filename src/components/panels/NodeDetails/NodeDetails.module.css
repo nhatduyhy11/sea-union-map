@@ -87,6 +87,10 @@
   color: var(--text-secondary, #667884);
 }
 
+.factionScores {
+  margin: 23px 0 12px;
+}
+
 .sectionTitle {
   display: flex;
   justify-content: space-between;
