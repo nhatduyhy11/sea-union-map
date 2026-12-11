@@ -91,6 +91,16 @@
   margin: 23px 0 12px;
 }
 
+.hasBoss .factionScores {
+  /* Nền rãnh lộ ảnh boss bên trái, sáng dần phía số điểm bên phải. */
+  --score-bar-track: linear-gradient(
+    to right,
+    rgb(228 233 236 / 10%) 0%,
+    rgb(228 233 236 / 20%) 65%,
+    rgb(228 233 236 / 85%) 100%
+  );
+}
+
 .sectionTitle {
   display: flex;
   justify-content: space-between;

@@ -2,7 +2,7 @@
   position: relative;
   height: 13px;
   margin-top: 4px;
-  background: #e4e9ec;
+  background: var(--score-bar-track, #e4e9ec);
   border-radius: 4px;
   transition: opacity 0.15s ease;
 }
