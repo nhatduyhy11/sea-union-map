@@ -3,7 +3,7 @@ import { BaseDetails } from "./BaseDetails";
 import { NodeDetails } from "./NodeDetails";
 import { Leaderboard } from "./leaderboard/Leaderboard";
 import { useDefaultBase, useNodeDetails } from "./useNodeDetails";
-import { setPanelTab } from "../../stores/commands";
+import { closeIsland, setPanelTab } from "../../stores/commands";
 import { useSelection } from "../../stores/selection";
 import { usePanel } from "../../stores/panel";
 import styles from "./Sidebar.module.css";
@@ -17,7 +17,6 @@ export function Sidebar() {
   // dot plot / carousel mới đè lên.
   const defaultBase = useDefaultBase();
   const pinned = useSelection((state) => state.pinned);
-  const close = useSelection((state) => state.close);
   const togglePin = useSelection((state) => state.togglePin);
   return (
     <aside className={styles.sidebar}>
@@ -42,7 +41,7 @@ export function Sidebar() {
           <BaseDetails
             island={details.island}
             pinned={pinned.has(details.island.id)}
-            onClose={close}
+            onClose={closeIsland}
             onTogglePin={togglePin}
           />
         ) : details ? (
@@ -50,7 +49,7 @@ export function Sidebar() {
             key={details.island.id}
             details={details}
             pinned={pinned.has(details.island.id)}
-            onClose={close}
+            onClose={closeIsland}
             onTogglePin={togglePin}
           />
         ) : (

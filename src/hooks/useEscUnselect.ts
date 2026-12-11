@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useSelection } from "../stores/selection";
+import { closeIsland } from "../stores/commands";
 import { useFitMap } from "./useFitMap";
 
 const UNSELECT_FIT_DURATION = 500;
@@ -22,7 +23,7 @@ export function useEscUnselect() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || handledEsc.has(event)) return;
       if (useSelection.getState().selected === null) return;
-      useSelection.getState().close();
+      closeIsland();
       void fitMap();
     };
     window.addEventListener("keydown", onKeyDown);

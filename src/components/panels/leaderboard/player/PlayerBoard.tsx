@@ -19,7 +19,7 @@ import type { LeaderboardPlayer } from "../../../../domain/selectors/board/types
 // player mở chính là filter canvas (cùng logic với member-click tab Phe).
 // Dòng đảo trong expand: hover preview trên map, click mở chi tiết đảo.
 export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
-  const focusIsland = useFocusIsland();
+  const focusIsland = useFocusIsland(true);
   const { preview, clear } = usePreviewIsland();
   const previous = usePreviousDay();
   const comparedPlayers = useMemo(
