@@ -6,6 +6,10 @@ export const compact = (value: number): string =>
     ? `${(value / 1000000).toFixed(2)}M`
     : `${(value / 1000).toFixed(1)}k`;
 
+// Ngưỡng chiếm theo triệu: khác compact ở chỗ bỏ số 0 thừa (2M, 12.5M, 12.35M).
+export const millions = (value: number): string =>
+  `${Number((value / 1000000).toFixed(2))}M`;
+
 const ROMAN: [number, string][] = [
   [1000, "M"],
   [900, "CM"],

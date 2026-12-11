@@ -1,7 +1,7 @@
 import { factionTextColor } from "../../../../utils/theme";
 import { useEffect, useRef } from "react";
 import { ChevronRight } from "lucide-react";
-import { compact } from "../../../../utils/format";
+import { compact, millions } from "../../../../utils/format";
 import { bossImageUrl } from "../../../../data/nodeBosses";
 import { FactionScoreBars } from "../../../shared/faction/FactionScoreBars";
 import { isNodeStatus, NODE_STATUS } from "../../../shared/nodeStatus";
@@ -150,7 +150,7 @@ function ClaimNeed({ entry }: { entry: NodeBoardEntry }) {
   return (
     <span className={`${styles.topShare} ${styles.claimNeed}`}>
       {" / "}
-      {compact(entry.island.claimThreshold)}
+      {millions(entry.island.claimThreshold)}
     </span>
   );
 }
