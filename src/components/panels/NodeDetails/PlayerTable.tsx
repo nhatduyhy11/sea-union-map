@@ -68,7 +68,17 @@ export function PlayerTable({ attackers, faction }: PlayerTableProps) {
             power={entry.player?.power ?? entry.power}
             inline
           />
-          <b>{number(entry.score)}</b>
+          <div className={styles.score}>
+            <b>{number(entry.score)}</b>
+            <span
+              className={styles.scoreDelta}
+              title="Điểm tăng so với ngày trước"
+            >
+              {entry.scoreDelta === undefined
+                ? "—"
+                : `${entry.scoreDelta >= 0 ? "+" : ""}${number(entry.scoreDelta)}`}
+            </span>
+          </div>
         </div>
       ))}
       {rows.length === 0 && (
