@@ -1,8 +1,7 @@
-import { factionTextColor } from "../../../utils/theme";
 import { useState, type CSSProperties } from "react";
-import { Anchor, Pin, Shield, X } from "lucide-react";
-import { bossImageUrl, bossName } from "../../../data/nodeBosses";
-import { number } from "../../../utils/format";
+import { Pin, X } from "lucide-react";
+import { bossImageUrl } from "../../../data/nodeBosses";
+import { number, millions } from "../../../utils/format";
 import { FactionScoreBars } from "../../shared/faction/FactionScoreBars";
 import { PlayerTable } from "./PlayerTable";
 import styles from "./NodeDetails.module.css";
@@ -26,9 +25,6 @@ export function NodeDetails({
   const visibleAttackers = selectedFaction
     ? attackers.filter((entry) => entry.faction === selectedFaction)
     : attackers;
-  // Owner là truth server (đã áp rule ngắt đường) — hiện điểm của owner cạnh
-  // ngưỡng chiếm; node trung lập chỉ hiện ngưỡng.
-  const ownerScore = scores.find((faction) => faction.id === owner?.id);
   // Server cắt bảng người/node ở top-20 — đủ 20 row mà tổng điểm các row chưa
   // sát tổng điểm node (chênh >1%) là còn người ngoài bảng: đếm kèm "(+)".
   // Khi dump thiếu điểm node server, total tự tính từ các row nên luôn khớp.
@@ -57,15 +53,9 @@ export function NodeDetails({
           <X size={17} />
         </button>
       </div>
-      <div
-        className={styles.detailIcon}
-        style={{ color: owner?.color || "#b8c6cf" }}
-      >
-        <Anchor size={33} />
-      </div>
-      <h2 className={styles.title}>{island.name}</h2>
-      <div className={styles.detailTags}>
+      <div className={styles.titleRow}>
         <span
+          className={styles.idTag}
           style={
             owner
               ? {
@@ -78,17 +68,13 @@ export function NodeDetails({
         >
           #{island.id}
         </span>
-        {bossId && <span>{bossName(bossId)}</span>}
-      </div>
-      <div className={styles.claim}>
-        <Shield size={19} />
-        <div>
-          <small>ĐIỂM CẦN / ĐIỂM PHE CHIẾM</small>
-          <b style={{ color: factionTextColor(ownerScore?.labelColor) }}>
-            {number(island.claimThreshold)}
-            {ownerScore && ` / ${number(ownerScore.score)}`}
-          </b>
-        </div>
+        <h2 className={styles.title}>
+          <span>{island.name}</span>
+          {"\u00a0"}
+          <span className={styles.threshold}>
+            ({millions(island.claimThreshold)})
+          </span>
+        </h2>
       </div>
       <div className={styles.sectionTitle}>
         Điểm các phe<span>{number(total)} tổng</span>

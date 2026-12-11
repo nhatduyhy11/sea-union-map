@@ -94,7 +94,7 @@ export function BaseDetails({
             : undefined
         }
       >
-        <h2 className={detail.title}>{island.name}</h2>
+        <h2 className={`${detail.title} ${styles.title}`}>{island.name}</h2>
         {entry && (
           <div
             className={`${styles.card} ${rank === 1 ? styles.leading : ""}`}
