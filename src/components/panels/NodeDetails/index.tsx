@@ -96,6 +96,7 @@ export function NodeDetails({
       <FactionScoreBars
         scores={scores}
         total={total}
+        previousScores={details.previousScores}
         selectedFaction={selectedFaction}
         onFactionClick={(id) =>
           setSelectedFaction((current) => (current === id ? null : id))
