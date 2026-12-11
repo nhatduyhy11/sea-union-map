@@ -5,7 +5,7 @@ import { create } from "zustand";
 // store vì cần instance ReactFlow: xem hooks/useFocusIsland.ts.
 interface SelectionState {
   selected: string | null;
-  returnToPlayerBoard: boolean;
+  returnToPlayer: string | null;
   pinned: Set<string>;
   // Đảo đang được trỏ từ panel (BXH cứ điểm / dot plot căn cứ) — node tương
   // ứng trên canvas hiện viền hover như khi rê chuột trực tiếp.
@@ -15,7 +15,7 @@ interface SelectionState {
   // Phe của căn cứ xem gần nhất, theo cụm server — đóng chi tiết đảo (✕) thì
   // tab Cứ điểm quay về căn cứ này thay vì căn cứ phe top 1.
   baseByServer: Record<string, string>;
-  open: (id: string, returnToPlayerBoard?: boolean) => void;
+  open: (id: string, returnToPlayer?: string) => void;
   close: () => void;
   togglePin: (id: string) => void;
   hover: (id: string | null, showPopover?: boolean) => void;
@@ -25,16 +25,16 @@ interface SelectionState {
 export const useSelection = create<SelectionState>()((set) => ({
   // Vào app ở trạng thái trung lập — không mở chi tiết cứ điểm nào.
   selected: null,
-  returnToPlayerBoard: false,
+  returnToPlayer: null,
   pinned: new Set<string>(),
   hovered: null,
   hoverPopover: false,
   baseByServer: {},
   hover: (id, showPopover = false) =>
     set({ hovered: id, hoverPopover: id !== null && showPopover }),
-  open: (id, returnToPlayerBoard = false) =>
-    set({ selected: id, returnToPlayerBoard }),
-  close: () => set({ selected: null, returnToPlayerBoard: false }),
+  open: (id, returnToPlayer) =>
+    set({ selected: id, returnToPlayer: returnToPlayer ?? null }),
+  close: () => set({ selected: null, returnToPlayer: null }),
   togglePin: (id) =>
     set((state) => {
       const pinned = new Set(state.pinned);

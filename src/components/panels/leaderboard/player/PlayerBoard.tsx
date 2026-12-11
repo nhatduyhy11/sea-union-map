@@ -19,7 +19,7 @@ import type { LeaderboardPlayer } from "../../../../domain/selectors/board/types
 // player mở chính là filter canvas (cùng logic với member-click tab Phe).
 // Dòng đảo trong expand: hover preview trên map, click mở chi tiết đảo.
 export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
-  const focusIsland = useFocusIsland(true);
+  const focusIsland = useFocusIsland();
   const { preview, clear } = usePreviewIsland();
   const previous = usePreviousDay();
   const comparedPlayers = useMemo(
@@ -28,6 +28,9 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
   );
   const filterMode = usePanel((state) => state.filterMode);
   const openPlayer = usePanel((state) => state.openPlayer);
+  const [expandedPlayers, setExpandedPlayers] = useState(
+    () => new Set(openPlayer ? [openPlayer] : [])
+  );
   // Sort là state local — tự reset khi rời board (như sort guild Tab Phe).
   const [sortByPower, setSortByPower] = useState(false);
 
@@ -110,7 +113,7 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
                 onBlur={clear}
                 onClick={() => {
                   clear();
-                  focusIsland(entry.nodeId);
+                  focusIsland(entry.nodeId, player.id);
                 }}
               >
                 <span>Đảo {entry.nodeId}</span>
@@ -152,12 +155,25 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
         ) : (
           <details
             key={player.id}
+            open={expandedPlayers.has(player.id)}
             className={`${shared.item} ${styles.item}`}
             onToggle={(event) => {
               if (!event.currentTarget.open) clear();
             }}
           >
-            <summary className={shared.summary} onClick={onEasterEgg}>
+            <summary
+              className={shared.summary}
+              onClick={(event) => {
+                event.preventDefault();
+                setExpandedPlayers((expanded) => {
+                  const next = new Set(expanded);
+                  if (next.has(player.id)) next.delete(player.id);
+                  else next.add(player.id);
+                  return next;
+                });
+                onEasterEgg?.();
+              }}
+            >
               {summary}
             </summary>
             {allocations}

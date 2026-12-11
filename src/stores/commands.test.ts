@@ -20,7 +20,7 @@ afterEach(() => {
 test("Closing an island opened from the player board returns to that board", () => {
   usePanel.getState().setBoard("player");
   togglePlayerFilter("p1");
-  openIsland("1-1", true);
+  openIsland("1-1", "p1");
   assert.equal(usePanel.getState().tab, "node");
   assert.equal(useSelection.getState().selected, "1-1");
   assert.equal(useMapView.getState().filter, null);
@@ -29,6 +29,8 @@ test("Closing an island opened from the player board returns to that board", () 
   assert.equal(useSelection.getState().selected, null);
   assert.equal(usePanel.getState().tab, "ranking");
   assert.equal(usePanel.getState().board, "player");
+  assert.equal(usePanel.getState().openPlayer, "p1");
+  assert.deepEqual(useMapView.getState().filter, { kind: "player", id: "p1" });
 });
 
 test("Closing an island opened normally keeps the base detail tab", () => {
@@ -39,14 +41,14 @@ test("Closing an island opened normally keeps the base detail tab", () => {
 });
 
 test("Opening another island normally replaces the player-board return target", () => {
-  openIsland("1-1", true);
+  openIsland("1-1", "p1");
   openIsland("2-1");
   closeIsland();
   assert.equal(usePanel.getState().tab, "node");
 });
 
 test("Explicit tab navigation clears the player-board return target", () => {
-  openIsland("1-1", true);
+  openIsland("1-1", "p1");
   setPanelTab("ranking");
   setPanelTab("node");
   closeIsland();
@@ -54,9 +56,18 @@ test("Explicit tab navigation clears the player-board return target", () => {
 });
 
 test("Reset clears the return target without navigating back to ranking", () => {
-  openIsland("1-1", true);
+  openIsland("1-1", "p1");
   resetAll();
   closeIsland();
   assert.equal(usePanel.getState().tab, "node");
-  assert.equal(useSelection.getState().returnToPlayerBoard, false);
+  assert.equal(useSelection.getState().returnToPlayer, null);
+});
+
+test("Returning in read-only mode expands the source player without filtering", () => {
+  usePanel.getState().setFilterMode(false);
+  openIsland("1-1", "p2");
+  closeIsland();
+  assert.equal(usePanel.getState().openPlayer, "p2");
+  assert.equal(usePanel.getState().tab, "ranking");
+  assert.equal(useMapView.getState().filter, null);
 });
