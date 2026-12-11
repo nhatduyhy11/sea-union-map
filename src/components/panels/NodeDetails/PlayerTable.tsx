@@ -6,9 +6,16 @@ import type { Attacker } from "../../../domain/selectors/nodeScores";
 export interface PlayerTableProps {
   attackers: Attacker[];
   faction?: string | null;
+  total?: number;
+  attackersTruncated?: boolean;
 }
 
-export function PlayerTable({ attackers, faction }: PlayerTableProps) {
+export function PlayerTable({
+  attackers,
+  faction,
+  total,
+  attackersTruncated,
+}: PlayerTableProps) {
   const [powerSort, setPowerSort] = useState<"neutral" | "desc" | "asc">(
     "neutral"
   );
@@ -57,7 +64,16 @@ export function PlayerTable({ attackers, faction }: PlayerTableProps) {
             <SortIcon size={12} />
           </button>
         </span>
-        <span>ĐIỂM</span>
+        <span
+          className={total === undefined ? undefined : styles.total}
+          title={
+            total === undefined ? undefined : "Tổng điểm / số người tấn công"
+          }
+        >
+          {total === undefined
+            ? "ĐIỂM"
+            : `Tổng ${number(total)} / ${rows.length}${attackersTruncated ? "(+)" : ""} người`}
+        </span>
       </div>
       {rows.map(({ entry, rank }) => (
         <div className={styles.playerRow} key={entry.playerId}>
@@ -68,7 +84,17 @@ export function PlayerTable({ attackers, faction }: PlayerTableProps) {
             power={entry.player?.power ?? entry.power}
             inline
           />
-          <b>{number(entry.score)}</b>
+          <div className={styles.score}>
+            <b>{number(entry.score)}</b>
+            <span
+              className={styles.scoreDelta}
+              title="Điểm tăng so với ngày trước"
+            >
+              {entry.scoreDelta === undefined
+                ? "—"
+                : `${entry.scoreDelta >= 0 ? "+" : ""}${number(entry.scoreDelta)}`}
+            </span>
+          </div>
         </div>
       ))}
       {rows.length === 0 && (

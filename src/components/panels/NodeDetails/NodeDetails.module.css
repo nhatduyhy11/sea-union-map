@@ -50,31 +50,36 @@
   color: var(--text-muted, #7d8f9a);
 }
 
-.detailIcon {
-  margin: 25px 0 14px;
-  width: 66px;
-  height: 66px;
-  display: grid;
-  place-items: center;
-  background: var(--surface-subtle, #eef2f4);
-  border: 1px solid var(--border, #dce3e6);
-  border-radius: 16px;
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 25px;
 }
 
 .title {
+  min-width: 0;
   font-size: 20px;
   letter-spacing: -0.6px;
-  margin: 0 0 12px;
+  margin: 0;
   font-weight: 600;
 }
 
-.detailTags {
-  display: flex;
-  gap: 8px;
-  font-size: 10px;
+.title > span {
+  vertical-align: middle;
 }
 
-.detailTags span {
+.threshold {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: inherit;
+}
+
+.idTag {
+  flex-shrink: 0;
+  font-size: 10px;
   background: var(--surface-subtle, #eef2f4);
   border: 1px solid var(--border, #dfe4e8);
   border-radius: 4px;
@@ -82,29 +87,8 @@
   color: var(--text-secondary, #667884);
 }
 
-.claim {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  background: var(--surface-subtle, #f1f4f5);
-  border: 1px solid var(--border, #e0e6e9);
-  border-radius: 6px;
-  margin: 23px 0;
-  padding: 13px 10px;
-  color: var(--text-secondary, #667884);
-}
-
-.claim small {
-  display: block;
-  font-size: 8px;
-  letter-spacing: 1px;
-  margin-bottom: 5px;
-}
-
-.claim b {
-  font-size: 11px;
-  color: var(--text-primary, #33424c);
-  font-weight: 500;
+.factionScores {
+  margin: 23px 0 12px;
 }
 
 .sectionTitle {
@@ -156,18 +140,5 @@
 @media (max-width: 760px) {
   .detail {
     max-height: 620px;
-  }
-
-  .detailIcon {
-    float: left;
-    margin: 18px 16px 18px 0;
-  }
-
-  .title {
-    margin-top: 21px;
-  }
-
-  .claim {
-    clear: both;
   }
 }

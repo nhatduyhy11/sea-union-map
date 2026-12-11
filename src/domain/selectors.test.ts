@@ -48,6 +48,57 @@ test("Queries prepare detail and allocation data without mutating the source", (
   assert.equal(nodeDetails("missing", islands, contributions, factions), null);
 });
 
+test("Node detail compares faction totals and player scores at the same node", () => {
+  const details = nodeDetails("1-1", islands, contributions, factions, {
+    islands: [{ ...islands[0], factionScores: { a: 900, b: 80 } }],
+    contributions: [
+      row({ playerId: "p1", score: 40 }),
+      row({ playerId: "p2", score: 1000, nodeId: "2-1" }),
+    ],
+  });
+  assert.deepEqual(
+    details?.previousScores?.map((entry) => entry.score),
+    [900, 80]
+  );
+  assert.deepEqual(
+    details?.attackers.map((entry) => [entry.playerId, entry.scoreDelta]),
+    [
+      ["p2", 200],
+      ["p1", 60],
+    ]
+  );
+});
+
+test("Node detail uses zero before the first event day and leaves missing history unknown", () => {
+  const firstDay = nodeDetails("1-1", islands, contributions, factions, {
+    islands: [],
+    contributions: [],
+  });
+  assert.deepEqual(
+    firstDay?.previousScores?.map((entry) => entry.score),
+    [0, 0]
+  );
+  assert.ok(
+    firstDay?.attackers.every((entry) => entry.scoreDelta === entry.score)
+  );
+  const unknown = nodeDetails("1-1", islands, contributions, factions);
+  assert.equal(unknown?.previousScores, undefined);
+  assert.ok(
+    unknown?.attackers.every((entry) => entry.scoreDelta === undefined)
+  );
+});
+
+test("Node detail preserves a decrease instead of displaying it as a gain", () => {
+  const details = nodeDetails("1-1", islands, contributions, factions, {
+    islands,
+    contributions: [row({ playerId: "p1", score: 150 })],
+  });
+  assert.equal(
+    details?.attackers.find((entry) => entry.playerId === "p1")?.scoreDelta,
+    -50
+  );
+});
+
 test("Node board lists islands by display id with faction breakdowns", () => {
   const board = buildNodeBoard(islands, contributions, factions);
   assert.deepEqual(

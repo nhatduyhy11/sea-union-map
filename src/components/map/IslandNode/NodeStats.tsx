@@ -1,6 +1,6 @@
 import { Pin } from "lucide-react";
 import { FactionScoreBars } from "../../shared/faction/FactionScoreBars";
-import { compact } from "../../../utils/format";
+import { compact, millions } from "../../../utils/format";
 import styles from "./NodeStats.module.css";
 import type { FactionScore } from "../../../types";
 
@@ -69,7 +69,7 @@ export function NodeStats({
           {displayScore > 0 ? compact(displayScore) : 0}
         </span>
         {/* Ngưỡng chiếm đảo (điểm tối thiểu) — value thay chữ, như ô điểm in-game. */}
-        <span className={styles.statNote}>({compact(claimThreshold)})</span>
+        <span className={styles.statNote}>({millions(claimThreshold)})</span>
         {onTogglePin && (
           <button
             className={`${styles.pinToggle} ${pinned ? styles.pinActive : ""}`}

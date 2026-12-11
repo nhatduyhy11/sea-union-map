@@ -22,6 +22,25 @@
   transition: box-shadow 0.15s ease;
 }
 
+.growthTrack {
+  display: block;
+  height: 100%;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: color-mix(
+    in srgb,
+    currentColor 25%,
+    var(--surface-panel, #f8fafa)
+  );
+}
+
+.previousFill {
+  display: block;
+  height: 100%;
+}
+
 .scoreBar.interactive {
   display: block;
   width: 100%;
@@ -103,4 +122,9 @@
 
 .playerScoreValue {
   font-weight: 600;
+}
+
+.interactive .scoreValue {
+  justify-items: end;
+  padding-right: 6px;
 }

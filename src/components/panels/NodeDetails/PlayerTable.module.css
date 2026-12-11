@@ -19,6 +19,12 @@
   gap: 5px;
 }
 
+/* Dòng tổng điểm / số người: chỉ panel chi tiết truyền `total`; bảng xếp hạng
+   dùng header "ĐIỂM" nên giữ màu muted của .tableHead. */
+.total {
+  color: var(--text-primary, #2a3740);
+}
+
 .sortButton {
   display: inline-flex;
   align-items: center;
@@ -59,8 +65,22 @@
   min-width: 17px;
 }
 
-.playerRow > b {
+.score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.score > b {
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
+}
+
+.scoreDelta {
+  font-size: 8px;
+  font-weight: 400;
+  color: var(--text-secondary, #5d707b);
 }

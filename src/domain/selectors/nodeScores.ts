@@ -9,6 +9,7 @@ import type {
 } from "../../types";
 
 export interface Attacker extends Contribution {
+  scoreDelta?: number;
   player?: Player;
   factionInfo?: Faction;
 }
