@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import { compact } from "../../../../utils/format";
 import { PlayerIdentity } from "../../../shared/PlayerIdentity";
 import { togglePlayerFilter } from "../../../../stores/commands";
 import { usePanel } from "../../../../stores/panel";
 import { EASTER_EGG_PLAYER_ID, tapEasterEgg } from "../../../../stores/debug";
+import { usePreviousDay } from "../../usePreviousDay";
+import { playerChanges } from "../../../../domain/selectors/board/playerChanges";
 import shared from "../shared.module.css";
 import styles from "./PlayerBoard.module.css";
 import type { LeaderboardPlayer } from "../../../../domain/selectors/board/types";
@@ -13,6 +15,11 @@ import type { LeaderboardPlayer } from "../../../../domain/selectors/board/types
 // player mở chính là filter canvas (cùng logic với member-click tab Phe).
 // Đảo trong expand chỉ liệt kê + điểm — focus đảo là vai của tab Cứ điểm.
 export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
+  const previous = usePreviousDay();
+  const comparedPlayers = useMemo(
+    () => playerChanges(players, previous),
+    [players, previous]
+  );
   const filterMode = usePanel((state) => state.filterMode);
   const openPlayer = usePanel((state) => state.openPlayer);
   // Sort là state local — tự reset khi rời board (như sort guild Tab Phe).
@@ -23,9 +30,9 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
   const displayPlayers = useMemo(
     () =>
       sortByPower
-        ? [...players].sort((a, b) => (b.power ?? 0) - (a.power ?? 0))
-        : players,
-    [players, sortByPower]
+        ? [...comparedPlayers].sort((a, b) => (b.power ?? 0) - (a.power ?? 0))
+        : comparedPlayers,
+    [comparedPlayers, sortByPower]
   );
 
   return (
@@ -58,16 +65,47 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
               power={player.power}
               inline
             />
-            <b>{compact(player.score)}</b>
+            <div className={styles.score}>
+              <b>{compact(player.score)}</b>
+              <span className={styles.changes}>
+                {player.rankDelta !== undefined && player.rankDelta !== 0 && (
+                  <span
+                    className={
+                      player.rankDelta > 0 ? styles.rankUp : styles.rankDown
+                    }
+                    title={`${player.rankDelta > 0 ? "Tăng" : "Giảm"} ${Math.abs(player.rankDelta)} hạng so với ngày trước`}
+                  >
+                    {player.rankDelta > 0 ? (
+                      <ArrowUp size={10} />
+                    ) : (
+                      <ArrowDown size={10} />
+                    )}
+                    {Math.abs(player.rankDelta)}
+                  </span>
+                )}
+                <span title="Điểm tăng so với ngày trước">
+                  {formatDelta(player.scoreDelta)}
+                </span>
+              </span>
+            </div>
             <ChevronRight size={13} />
           </>
         );
         const allocations = (
-          <div className={shared.allocation}>
+          <div className={`${shared.allocation} ${styles.allocations}`}>
             {player.allocations.map((entry) => (
               <div key={entry.nodeId} className={styles.allocRow}>
                 <span>Đảo {entry.nodeId}</span>
-                <b>{compact(entry.score)}</b>
+                <b>
+                  <span
+                    className={styles.allocationDelta}
+                    title="Điểm tăng tại đảo so với ngày trước"
+                  >
+                    {formatDelta(entry.scoreDelta)}
+                  </span>
+                  {" / "}
+                  {compact(entry.score)}
+                </b>
               </div>
             ))}
           </div>
@@ -101,4 +139,10 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
       })}
     </>
   );
+}
+
+function formatDelta(value: number | undefined) {
+  return value === undefined
+    ? "—"
+    : `${value >= 0 ? "+" : ""}${compact(value)}`;
 }
