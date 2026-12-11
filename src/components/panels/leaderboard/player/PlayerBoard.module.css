@@ -1,8 +1,13 @@
+.item > summary {
+  gap: 4px;
+}
+
 /* Dòng điểm theo đảo trong expand của player. */
 .allocations .allocRow {
   display: flex;
   justify-content: space-between;
-  padding: 7px 2px;
+  /* Cùng mép tên: hạng 17px + avatar 29px + hai gap 4px, trừ padding khối 10px. */
+  padding: 7px 2px 7px 44px;
   font-size: 10px;
   color: var(--text-secondary, #5d707b);
 }

@@ -131,7 +131,7 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
         return filterMode ? (
           <details
             key={player.id}
-            className={shared.item}
+            className={`${shared.item} ${styles.item}`}
             onToggle={(event) => {
               if (!event.currentTarget.open) clear();
             }}
@@ -152,7 +152,7 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
         ) : (
           <details
             key={player.id}
-            className={shared.item}
+            className={`${shared.item} ${styles.item}`}
             onToggle={(event) => {
               if (!event.currentTarget.open) clear();
             }}
