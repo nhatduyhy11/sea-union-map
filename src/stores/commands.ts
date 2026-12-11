@@ -8,14 +8,32 @@ import type { MapFilter } from "../domain/buildMapNodes";
 
 // Mở đảo từ canvas: bật chi tiết + kéo panel về tab cứ điểm. Rời ranking
 // (nếu đang ở đó) cũng reset view BXH.
-export function openIsland(id: string) {
-  useSelection.getState().open(id);
+export function openIsland(id: string, returnToPlayer?: string) {
   setPanelTab("node");
+  useSelection.getState().open(id, returnToPlayer);
+}
+
+// Đóng đảo mở từ BXH cá nhân thì quay lại board đó; nguồn khác về căn cứ.
+export function closeIsland() {
+  const selection = useSelection.getState();
+  const returnToPlayer =
+    selection.selected !== null && usePanel.getState().tab === "node"
+      ? selection.returnToPlayer
+      : null;
+  selection.close();
+  if (returnToPlayer !== null) {
+    setRankingBoard("player");
+    setPanelTab("ranking");
+    usePanel.getState().setOpenPlayer(returnToPlayer);
+    if (usePanel.getState().filterMode)
+      setCanvasFilter({ kind: "player", id: returnToPlayer });
+  }
 }
 
 // Đổi tab panel: đi khỏi ranking thì reset view BXH (filter all + đóng hết
 // expansion). Vào/tiếp tục tab khác không đụng gì.
 export function setPanelTab(tab: MapTab) {
+  useSelection.setState({ returnToPlayer: null });
   if (usePanel.getState().tab === "ranking" && tab !== "ranking")
     resetRankingView();
   usePanel.getState().setTab(tab);
