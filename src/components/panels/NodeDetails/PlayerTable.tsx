@@ -1,4 +1,4 @@
-import { number } from "../../../utils/format";
+import { compact } from "../../../utils/format";
 import { PlayerIdentity } from "../../shared/PlayerIdentity";
 import styles from "./PlayerTable.module.css";
 import type { Attacker } from "../../../domain/selectors/nodeScores";
@@ -72,7 +72,7 @@ export function PlayerTable({
         >
           {total === undefined
             ? "ĐIỂM"
-            : `Tổng ${number(total)} / ${rows.length}${attackersTruncated ? "(+)" : ""} người`}
+            : `Tổng ${compact(total)} / ${rows.length}${attackersTruncated ? "(+)" : ""} người`}
         </span>
       </div>
       {rows.map(({ entry, rank }) => (
@@ -85,14 +85,14 @@ export function PlayerTable({
             inline
           />
           <div className={styles.score}>
-            <b>{number(entry.score)}</b>
+            <b>{compact(entry.score)}</b>
             <span
               className={styles.scoreDelta}
               title="Điểm tăng so với ngày trước"
             >
               {entry.scoreDelta === undefined
                 ? "—"
-                : `${entry.scoreDelta >= 0 ? "+" : ""}${number(entry.scoreDelta)}`}
+                : `${entry.scoreDelta >= 0 ? "+" : ""}${compact(entry.scoreDelta)}`}
             </span>
           </div>
         </div>

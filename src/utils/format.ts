@@ -1,14 +1,17 @@
-export const number = (value: number): string =>
-  new Intl.NumberFormat("vi-VN").format(value);
-
-export const compact = (value: number): string =>
-  value >= 1000000
-    ? `${(value / 1000000).toFixed(2)}M`
-    : `${(value / 1000).toFixed(1)}k`;
-
-// Ngưỡng chiếm theo triệu: khác compact ở chỗ bỏ số 0 thừa (2M, 12.5M, 12.35M).
-export const millions = (value: number): string =>
-  `${Number((value / 1000000).toFixed(2))}M`;
+// Điểm, lực chiến và nhiên liệu: k / M, cắt phần lẻ theo độ lớn,
+// tối đa 2 chữ số thập phân và bỏ số 0 thừa. Số âm giữ dấu cho chênh lệch điểm.
+export const compact = (value: number): string => {
+  const magnitude = Math.abs(value);
+  const unit =
+    magnitude >= 1_000_000 ? 1_000_000 : magnitude >= 1_000 ? 1_000 : 1;
+  const suffix = unit === 1_000_000 ? "M" : unit === 1_000 ? "k" : "";
+  const scaled = value / unit;
+  // Cắt trên chuỗi để không làm mất 1 chữ số do sai số phép nhân (1.13 * 100).
+  const [whole, fraction = ""] = String(scaled).split(".");
+  const truncated =
+    Math.abs(scaled) < 0.01 ? 0 : Number(`${whole}.${fraction.slice(0, 2)}`);
+  return `${truncated}${suffix}`;
+};
 
 const ROMAN: [number, string][] = [
   [1000, "M"],

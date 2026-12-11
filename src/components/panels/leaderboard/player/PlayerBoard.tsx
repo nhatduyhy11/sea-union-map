@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import { compact, number } from "../../../../utils/format";
+import { compact } from "../../../../utils/format";
 import { PlayerIdentity } from "../../../shared/PlayerIdentity";
 import { togglePlayerFilter } from "../../../../stores/commands";
 import { usePanel } from "../../../../stores/panel";
@@ -67,7 +67,7 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
             {player.allocations.map((entry) => (
               <div key={entry.nodeId} className={styles.allocRow}>
                 <span>Đảo {entry.nodeId}</span>
-                <b>{number(entry.score)}</b>
+                <b>{compact(entry.score)}</b>
               </div>
             ))}
           </div>

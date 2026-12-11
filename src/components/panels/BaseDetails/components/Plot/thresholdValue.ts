@@ -1,4 +1,5 @@
 // Giá trị ngưỡng điểm: snap khi kéo, nhãn hiển thị, parse ô nhập.
+import { compact } from "../../../../../utils/format";
 
 const UNITS: [number, string][] = [
   [1e9, "B"],
@@ -6,7 +7,7 @@ const UNITS: [number, string][] = [
   [1e3, "k"],
 ];
 
-// Snap khi kéo: số nguyên theo đơn vị hiển thị (k / M / B), bước 1 dưới 100
+// Snap khi kéo: số nguyên theo đơn vị k / M / B, bước 1 dưới 100
 // đơn vị và bước 10 từ 100 trở lên — nhãn luôn gọn (34M, 120k, 250M).
 export function snapThreshold(value: number): number {
   if (value <= 0) return 0;
@@ -16,14 +17,8 @@ export function snapThreshold(value: number): number {
   return Math.max(step, Math.round(count / step) * step) * unit;
 }
 
-// Nhãn ngưỡng: đơn vị k / M / B, tối đa 2 số lẻ và bỏ số 0 thừa (giá trị gõ
-// tay như 1.5M vẫn hiện đúng; giá trị kéo luôn là số nguyên).
-export function formatThreshold(value: number): string {
-  const found = UNITS.find(([size]) => value >= size);
-  if (!found) return `${Math.round(value)}`;
-  const [size, suffix] = found;
-  return `${Number((value / size).toFixed(2))}${suffix}`;
-}
+// Nhãn ngưỡng dùng cùng định dạng điểm với bản đồ và bảng xếp hạng.
+export const formatThreshold = compact;
 
 const SUFFIX_SCALE: Record<string, number> = {
   k: 1e3,

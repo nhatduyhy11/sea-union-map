@@ -1,5 +1,5 @@
 import { ChevronRight, Users } from "lucide-react";
-import { compact, number } from "../../../../utils/format";
+import { compact } from "../../../../utils/format";
 import { PlayerIdentity } from "../../../shared/PlayerIdentity";
 import {
   selectGuildMember,
@@ -64,7 +64,7 @@ function GuildAccordion({
         onClick={() => toggleGuildFilter(guild.guild)}
       >
         <GuildLabel guild={guild} />
-        <b>{number(guild.score)}</b>
+        <b>{compact(guild.score)}</b>
         <ChevronRight
           size={13}
           className={open ? styles.chevronOpen : undefined}
@@ -93,7 +93,7 @@ function InertGuild({
     <details className={styles.guildDetails}>
       <summary className={styles.guildToggle}>
         <GuildLabel guild={guild} />
-        <b>{number(guild.score)}</b>
+        <b>{compact(guild.score)}</b>
         <ChevronRight size={13} />
       </summary>
       <MemberList guild={guild} faction={faction} inert />
@@ -146,7 +146,7 @@ function MemberList({
               nodeCount={member.nodes}
               power={member.power}
             />
-            <b>{number(member.score)}</b>
+            <b>{compact(member.score)}</b>
           </div>
         ) : (
           <button
@@ -167,7 +167,7 @@ function MemberList({
               nodeCount={member.nodes}
               power={member.power}
             />
-            <b>{number(member.score)}</b>
+            <b>{compact(member.score)}</b>
           </button>
         )
       )}

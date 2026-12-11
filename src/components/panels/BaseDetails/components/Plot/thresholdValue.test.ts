@@ -27,7 +27,9 @@ test("formatThreshold: unit suffix, no trailing zeros", () => {
   assert.equal(formatThreshold(120_000), "120k");
   assert.equal(formatThreshold(34_000_000), "34M");
   assert.equal(formatThreshold(1_500_000), "1.5M");
-  assert.equal(formatThreshold(2_000_000_000), "2B");
+  assert.equal(formatThreshold(2_000_000_000), "2000M");
+  assert.equal(formatThreshold(12_345_678), "12.34M");
+  assert.equal(formatThreshold(999_999), "999.99k");
 });
 
 test("parseThreshold: unit suffixes", () => {
@@ -75,7 +77,10 @@ test("keepsPoints: single line >= / <=, range keeps inside or outside", () => {
   assert.equal(keepsPoints(4, 5, false, null), false);
   assert.equal(keepsPoints(4, 5, true, null), true);
   // Kẹp cạnh, thứ tự hai vạch không quan trọng.
-  for (const [value, upper] of [[10, 100], [100, 10]]) {
+  for (const [value, upper] of [
+    [10, 100],
+    [100, 10],
+  ]) {
     assert.equal(keepsPoints(50, value, false, upper), true);
     assert.equal(keepsPoints(10, value, false, upper), true);
     assert.equal(keepsPoints(5, value, false, upper), false);

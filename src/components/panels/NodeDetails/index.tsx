@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Pin, X } from "lucide-react";
 import { bossImageUrl } from "../../../data/nodeBosses";
-import { millions } from "../../../utils/format";
+import { compact } from "../../../utils/format";
 import { FactionScoreBars } from "../../shared/faction/FactionScoreBars";
 import { PlayerTable } from "./PlayerTable";
 import { isAttackListTruncated } from "./attackSummary";
@@ -71,7 +71,7 @@ export function NodeDetails({
           <span>{island.name}</span>
           {"\u00a0"}
           <span className={styles.threshold}>
-            ({millions(island.claimThreshold)})
+            ({compact(island.claimThreshold)})
           </span>
         </h2>
       </div>
