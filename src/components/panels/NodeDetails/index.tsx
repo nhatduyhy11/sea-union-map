@@ -4,6 +4,7 @@ import { bossImageUrl } from "../../../data/nodeBosses";
 import { millions } from "../../../utils/format";
 import { FactionScoreBars } from "../../shared/faction/FactionScoreBars";
 import { PlayerTable } from "./PlayerTable";
+import { isAttackListTruncated } from "./attackSummary";
 import styles from "./NodeDetails.module.css";
 import type { NodeDetailData } from "../../../domain/selectors/nodeDetails";
 
@@ -22,14 +23,15 @@ export function NodeDetails({
 }: NodeDetailsProps) {
   const { island, owner, scores, total, attackers } = details;
   const [selectedFaction, setSelectedFaction] = useState<string | null>(null);
-  // Server cắt bảng người/node ở top-20 — đủ 20 row mà tổng điểm các row chưa
-  // sát tổng điểm node (chênh >1%) là còn người ngoài bảng: đếm kèm "(+)".
-  // Khi dump thiếu điểm node server, total tự tính từ các row nên luôn khớp.
-  const attackerSum = attackers.reduce((sum, entry) => sum + entry.score, 0);
-  const attackersTruncated =
-    attackers.length === ATTACKER_CAP &&
-    total > 0 &&
-    Math.abs(attackerSum - total) / total > 0.01;
+  const byFaction = selectedFaction
+    ? scores.find((faction) => faction.id === selectedFaction)
+    : undefined;
+  const visibleTotal = byFaction?.score ?? total;
+  const attackersTruncated = isAttackListTruncated(
+    attackers,
+    visibleTotal,
+    selectedFaction
+  );
   // Căn cứ phe render BaseDetails (Sidebar) — ở đây luôn là đảo thường.
   const bossId = island.monsterId;
   const bossImage = bossId ? bossImageUrl(bossId) : undefined;
@@ -87,7 +89,7 @@ export function NodeDetails({
       <PlayerTable
         attackers={attackers}
         faction={selectedFaction}
-        total={total}
+        total={visibleTotal}
         attackersTruncated={attackersTruncated}
       />
       <button
@@ -100,6 +102,3 @@ export function NodeDetails({
     </div>
   );
 }
-
-// Server trả tối đa 20 người/node (bảng người bị cắt ở 20 row).
-const ATTACKER_CAP = 20;
