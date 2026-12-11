@@ -19,9 +19,11 @@ export function IslandNode({ data }: NodeProps<AppNode>) {
   // debug store); fallback của --faction vì inline style luôn ghi đè CSS default.
   const neutralColor = useDebug((state) => state.neutralColor);
   const neutralOpacity = useDebug((state) => state.neutralOpacity);
-  // Trỏ từ panel (BXH cứ điểm / dot plot căn cứ) — chỉ viền hover, không bật
-  // popup điểm.
+  // Trỏ từ panel làm nổi đảo; preview đảo còn bật popup điểm.
   const linked = useSelection((state) => state.hovered === data.id);
+  const preview = useSelection(
+    (state) => state.hovered === data.id && state.hoverPopover
+  );
   const isCenter = data.tier === 4;
   // Đảo chưa có chủ mà phe điểm cao nhất đã đạt ngưỡng claim → popup điểm
   // (NodeStats) đánh dấu claimable bằng nền sọc chéo màu phe đó.
@@ -48,13 +50,13 @@ export function IslandNode({ data }: NodeProps<AppNode>) {
   const showStats =
     !data.historyActive &&
     !data.base &&
-    (data.showAll || data.pinned || hovered || touchSelected);
+    (data.showAll || data.pinned || hovered || preview || touchSelected);
   // Căn cứ: popover tóm tắt phe — chỉ hover/ghim, "Điểm toàn map" không bật
   // (4 khối phe phủ kín góc map).
   const showBaseStats =
     !data.historyActive &&
     data.base &&
-    (data.pinned || hovered || touchSelected);
+    (data.pinned || hovered || preview || touchSelected);
   // Phe đại diện cho màu nền popup: phe đang giữ đảo, hoặc với đảo chưa chủ
   // là phe đủ ngưỡng claim đứng đầu (undefined → nền trắng như cũ).
   const statTint = data.factionInfo?.color ?? claimLeader?.color;

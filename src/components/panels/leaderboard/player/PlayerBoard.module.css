@@ -60,3 +60,14 @@
   color: var(--text-secondary, #5d707b);
   font-weight: 400;
 }
+
+.allocRow:hover,
+.allocRow:focus-visible {
+  background: var(--surface-track, #e4e9ec);
+  border-radius: 3px;
+}
+
+.allocRow:focus-visible {
+  outline: 1px solid var(--accent, #0d8a65);
+  outline-offset: 2px;
+}

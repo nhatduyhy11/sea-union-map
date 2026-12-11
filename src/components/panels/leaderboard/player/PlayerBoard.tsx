@@ -5,6 +5,10 @@ import { PlayerIdentity } from "../../../shared/PlayerIdentity";
 import { togglePlayerFilter } from "../../../../stores/commands";
 import { usePanel } from "../../../../stores/panel";
 import { EASTER_EGG_PLAYER_ID, tapEasterEgg } from "../../../../stores/debug";
+import {
+  useFocusIsland,
+  usePreviewIsland,
+} from "../../../../hooks/useFocusIsland";
 import { usePreviousDay } from "../../usePreviousDay";
 import { playerChanges } from "../../../../domain/selectors/board/playerChanges";
 import shared from "../shared.module.css";
@@ -13,8 +17,10 @@ import type { LeaderboardPlayer } from "../../../../domain/selectors/board/types
 
 // Tab Cá nhân: filter mode — accordion một player mở tại một thời điểm,
 // player mở chính là filter canvas (cùng logic với member-click tab Phe).
-// Đảo trong expand chỉ liệt kê + điểm — focus đảo là vai của tab Cứ điểm.
+// Dòng đảo trong expand: hover preview trên map, click mở chi tiết đảo.
 export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
+  const focusIsland = useFocusIsland();
+  const { preview, clear } = usePreviewIsland();
   const previous = usePreviousDay();
   const comparedPlayers = useMemo(
     () => playerChanges(players, previous),
@@ -94,7 +100,19 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
         const allocations = (
           <div className={`${shared.allocation} ${styles.allocations}`}>
             {player.allocations.map((entry) => (
-              <div key={entry.nodeId} className={styles.allocRow}>
+              <button
+                type="button"
+                key={entry.nodeId}
+                className={styles.allocRow}
+                onMouseEnter={() => preview(entry.nodeId)}
+                onMouseLeave={clear}
+                onFocus={() => preview(entry.nodeId)}
+                onBlur={clear}
+                onClick={() => {
+                  clear();
+                  focusIsland(entry.nodeId);
+                }}
+              >
                 <span>Đảo {entry.nodeId}</span>
                 <b>
                   <span
@@ -106,7 +124,7 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
                   {" / "}
                   {compact(entry.score)}
                 </b>
-              </div>
+              </button>
             ))}
           </div>
         );
@@ -114,6 +132,9 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
           <details
             key={player.id}
             className={shared.item}
+            onToggle={(event) => {
+              if (!event.currentTarget.open) clear();
+            }}
             open={openPlayer === player.id}
           >
             <summary
@@ -129,7 +150,13 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
             {allocations}
           </details>
         ) : (
-          <details key={player.id} className={shared.item}>
+          <details
+            key={player.id}
+            className={shared.item}
+            onToggle={(event) => {
+              if (!event.currentTarget.open) clear();
+            }}
+          >
             <summary className={shared.summary} onClick={onEasterEgg}>
               {summary}
             </summary>
