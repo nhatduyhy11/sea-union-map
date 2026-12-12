@@ -18,16 +18,12 @@ import { InfoHint } from "../../../shared/InfoHint";
 import { GuildList } from "./GuildAccordion";
 import styles from "./FactionBoard.module.css";
 import background from "../../../shared/faction/FactionBackground.module.css";
-import pills from "../../../shared/FilterPills.module.css";
 import shared from "../shared.module.css";
 import type { FactionBoardEntry } from "../../../../domain/selectors/board/types";
 
 export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
   const filterMode = usePanel((state) => state.filterMode);
   const openFaction = usePanel((state) => state.openFaction);
-  // Sub-tabs mirror the game's bottom row: "chung" + one tab per faction.
-  // Thuần view — không đụng canvas; state local nên tự reset khi rời board.
-  const [focus, setFocus] = useState<string | null>(null);
   const [sortByScore, setSortByScore] = useState(false);
 
   const displayFactions = useMemo(() => {
@@ -58,7 +54,6 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
     [factions]
   );
 
-  const faction = displayFactions.find((entry) => entry.id === focus);
   return (
     <>
       <div className={styles.headRow}>
@@ -75,7 +70,6 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
           {compact(totalScore)}
         </span>
       </div>
-      <FactionTabs factions={factions} focus={focus} onFocus={setFocus} />
       <div className={shared.sortBar}>
         <label
           className={shared.sortOption}
@@ -89,52 +83,17 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
           Sắp xếp theo điểm
         </label>
       </div>
-      {faction ? (
-        <SingleFaction faction={faction} filterMode={filterMode} />
-      ) : (
-        displayFactions.map((entry) => (
-          <FactionItem
-            key={entry.id}
-            entry={entry}
-            rank={rankById.get(entry.id) ?? 0}
-            leading={highlightById.get(entry.id) === 1}
-            filterMode={filterMode}
-            open={openFaction === entry.id}
-          />
-        ))
-      )}
-    </>
-  );
-}
-
-function FactionTabs({
-  factions,
-  focus,
-  onFocus,
-}: {
-  factions: FactionBoardEntry[];
-  focus: string | null;
-  onFocus: (id: string | null) => void;
-}) {
-  return (
-    <div className={pills.subTabs}>
-      <button
-        className={focus ? "" : pills.selected}
-        onClick={() => onFocus(null)}
-      >
-        Chung
-      </button>
-      {factions.map((entry) => (
-        <button
+      {displayFactions.map((entry) => (
+        <FactionItem
           key={entry.id}
-          className={`${pills.factionPill} ${focus === entry.id ? pills.selected : ""}`}
-          style={{ "--label": entry.labelColor } as React.CSSProperties}
-          onClick={() => onFocus(focus === entry.id ? null : entry.id)}
-        >
-          {entry.name}
-        </button>
+          entry={entry}
+          rank={rankById.get(entry.id) ?? 0}
+          leading={highlightById.get(entry.id) === 1}
+          filterMode={filterMode}
+          open={openFaction === entry.id}
+        />
       ))}
-    </div>
+    </>
   );
 }
 
@@ -187,34 +146,5 @@ function FactionItem({
       </summary>
       <GuildList faction={entry} filterMode={filterMode} />
     </details>
-  );
-}
-
-function SingleFaction({
-  faction,
-  filterMode,
-}: {
-  faction: FactionBoardEntry;
-  filterMode: boolean;
-}) {
-  return (
-    <>
-      <div
-        className={`${styles.factionCard} ${background.row}`}
-        style={
-          {
-            borderColor: faction.color,
-            "--faction-flag": factionFlagUrl(faction.id)
-              ? `url(${factionFlagUrl(faction.id)})`
-              : undefined,
-          } as CSSProperties
-        }
-      >
-        <FactionFlag entry={faction} />
-        <FactionLines entry={faction} />
-        <ScoreCol entry={faction} />
-      </div>
-      <GuildList faction={faction} filterMode={filterMode} />
-    </>
   );
 }
