@@ -18,6 +18,7 @@ from capture.frames import FrameWriter
 from core.decode import encode_varint
 from sea_socket.crawl.factions import fetch_faction_details
 from sea_socket.crawl.router import CrawlRouter, state_throttled
+from sea_socket.data_types import FactionDetail
 from sea_socket.faction_scores import faction_guilds, validate_faction_scores
 from sea_socket.protocol import build_request
 from sea_socket.report import (
@@ -164,7 +165,7 @@ class ExportTests(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, "faction 3"):
                     _ = dump_run(root, config=root / "config.json", out=target)
                 self.assertEqual(target.read_text(), "existing snapshot")
-                rosters = cast(dict[str, dict[str, object]], json.loads((root / "guild-scores.json").read_text()))
+                rosters = cast(dict[str, FactionDetail], json.loads((root / "guild-scores.json").read_text()))
                 rosters["3"]["guilds"] = [{"guild_id": 100, "score": 10}]
                 _ = (root / "guild-scores.json").write_text(json.dumps(rosters))
                 _ = dump_run(root, config=root / "config.json", out=target)

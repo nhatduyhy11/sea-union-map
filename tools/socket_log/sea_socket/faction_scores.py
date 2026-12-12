@@ -1,9 +1,14 @@
 """Validate faction guild rosters and compare their totals with node scores."""
 
 import json
+from collections.abc import Callable
 from pathlib import Path
+from typing import cast
 
-from sea_socket.protocol import parse_faction_detail
+from sea_socket import protocol
+from sea_socket.data_types import FactionDetail, GuildScores, NodeScores
+
+parse_faction_detail = cast(Callable[[bytes], FactionDetail], protocol.parse_faction_detail)
 
 FACTION_IDS = (1, 2, 3, 4)
 
@@ -29,15 +34,15 @@ def invalid_faction_detail(_header: object, body: bytes, *, faction_id: int, nod
         return True
 
 
-def faction_guilds(crawl: Path) -> dict:
+def faction_guilds(crawl: Path) -> GuildScores:
     path = crawl / "guild-scores.json"
     if not path.exists():
         return {}
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    factions = raw.get("factions", raw)
+    raw = cast(dict[str, object], json.loads(path.read_text(encoding="utf-8")))
+    factions = cast(dict[str, FactionDetail], raw.get("factions", raw))
     if set(factions) != {"1", "2", "3", "4"}:
         raise SystemExit("guild scores must contain all four factions")
-    result: dict = {}
+    result: GuildScores = {}
     for fid, detail in factions.items():
         if detail.get("faction") != int(fid):
             raise SystemExit(f"guild scores faction identity mismatch: requested {fid}")
@@ -49,7 +54,7 @@ def faction_guilds(crawl: Path) -> dict:
     return result
 
 
-def validate_faction_scores(guilds: dict, node_scores: dict | None) -> None:
+def validate_faction_scores(guilds: GuildScores, node_scores: NodeScores | None) -> None:
     """Reject missing rosters with known activity; report totals collected at different times."""
     for fid in ("1", "2", "3", "4"):
         rows = guilds.get(fid, [])

@@ -8,6 +8,7 @@ from pathlib import Path
 from playwright.async_api import Page
 
 from sea_socket.crawl.router import REQUEST_PACE, CrawlRouter, inject_retrying
+from sea_socket.data_types import FactionDetail
 from sea_socket.faction_scores import (
     FACTION_IDS,
     invalid_faction_detail,
@@ -16,9 +17,9 @@ from sea_socket.faction_scores import (
 from sea_socket.protocol import FACTION_DETAIL_CMD, SEA_MODULE
 
 
-async def fetch_faction_details(page: Page, router: CrawlRouter, out_dir: Path) -> dict[int, dict]:
+async def fetch_faction_details(page: Page, router: CrawlRouter, out_dir: Path) -> dict[int, FactionDetail]:
     """Retry invalid roster replies and fail before saving incomplete guild scores."""
-    details: dict[int, dict] = {}
+    details: dict[int, FactionDetail] = {}
     for faction_id in FACTION_IDS:
         node_total = sum(
             state["faction_scores"].get(faction_id, 0)

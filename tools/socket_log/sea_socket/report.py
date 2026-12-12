@@ -66,19 +66,35 @@ import argparse
 import json
 import re
 import sys
+from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
+from io import TextIOWrapper
 from pathlib import Path
+from typing import cast
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+cast(TextIOWrapper, sys.stdout).reconfigure(encoding="utf-8", errors="replace")
+cast(TextIOWrapper, sys.stderr).reconfigure(encoding="utf-8", errors="replace")
 
 # Defaults neo vào repo root (không phụ thuộc cwd khi gọi từ nơi khác).
 REPO_ROOT = Path(__file__).resolve().parents[3]
 CONFIG_BASELINE = Path(__file__).resolve().parent / "campgvg.json"
 DEV_DUMP_OUT = REPO_ROOT / "public/sea-live-dev.json"
 SNAPSHOT_ROOT = REPO_ROOT / "src/data/snapshots"
+from sea_socket import event_cache
+from sea_socket.data_types import (
+    Board,
+    CacheInfo,
+    Camp,
+    CampConfig,
+    Metadata,
+    NodeScores,
+    StoredNodeState,
+    StoredSnapshot,
+)
 from sea_socket.event_cache import ROOT as CACHE_ROOT
-from sea_socket.event_cache import atomic_json, load_info
+
+atomic_json = cast(Callable[[Path, object], None], event_cache.atomic_json)
+load_info = cast(Callable[[str, str, Path], CacheInfo | None], event_cache.load_info)
 from sea_socket.faction_scores import faction_guilds, validate_faction_scores
 
 VN_TZ = timezone(timedelta(hours=7))
@@ -109,12 +125,12 @@ BASE_DIR = {
 }
 
 
-def load_boards_decoded(crawl: Path) -> dict:
-    return json.loads((crawl / "boards-decoded.json").read_text(encoding="utf-8"))
+def load_boards_decoded(crawl: Path) -> dict[str, Board]:
+    return cast(dict[str, Board], json.loads((crawl / "boards-decoded.json").read_text(encoding="utf-8")))
 
 
-def node_rows(boards: dict) -> list:
-    rows = []
+def node_rows(boards: dict[str, Board]) -> list[list[int]]:
+    rows: list[list[int]] = []
     for key, board in boards.items():
         m = re.fullmatch(r"\(118, (\d+)\)", key)
         if not m:
@@ -123,7 +139,7 @@ def node_rows(boards: dict) -> list:
         for row in board["rows"]:
             info = row.get("addition_info")
             if isinstance(info, str):
-                info = json.loads(info)
+                info = cast(dict[str, int], json.loads(info))
             camp = (info or {}).get("campId")
             if camp is None:
                 continue
@@ -132,7 +148,7 @@ def node_rows(boards: dict) -> list:
     return rows
 
 
-def layout_id_of(camp: dict) -> str | None:
+def layout_id_of(camp: Camp) -> str | None:
     if camp["type"] == 1:
         return None
     if camp["type"] == 5:
@@ -141,9 +157,9 @@ def layout_id_of(camp: dict) -> str | None:
     return m.group(1) if m else None
 
 
-def player_board(boards: dict) -> list:
-    board = boards.get("(117, 0)", {})
-    rows = []
+def player_board(boards: dict[str, Board]) -> list[list[int | None]]:
+    board = boards.get("(117, 0)", {"rows": []})
+    rows: list[list[int | None]] = []
     for row in board.get("rows", []):
         info = row.get("addition_info")
         camp = int(info) if isinstance(info, str) and info.isdigit() else None
@@ -152,35 +168,37 @@ def player_board(boards: dict) -> list:
     return rows
 
 
-def node_faction_scores(crawl: Path) -> dict | None:
+def node_faction_scores(crawl: Path) -> NodeScores | None:
     """node-states.jsonl (0x72/0x0012 f2) — điểm 4 phe tại từng node. Node bị
     khoá/parse rỗng thì bỏ (FE tự cộng nodeRows cho node đó); run không có file
     → None để dump bỏ hẳn key."""
     path = crawl / "node-states.jsonl"
     if not path.exists():
         return None
-    scores = {}
+    scores: NodeScores = {}
     with path.open(encoding="utf-8") as fh:
         for line in fh:
-            state = json.loads(line)
+            state = cast(StoredNodeState, json.loads(line))
             if state.get("faction_scores"):
                 scores[str(state["id"])] = state["faction_scores"]
     return scores
 
 
-def node_bosses(crawl: Path) -> dict | None:
+def node_bosses(crawl: Path) -> dict[str, int] | None:
     """node-states.jsonl key ``art`` = ``monsterId`` (0x72/0x0012 cityInfo f4):
     gameNodeId → boss của node. Node bị khoá không có boss thì bỏ; run không
     có file → None."""
     path = crawl / "node-states.jsonl"
     if not path.exists():
         return None
-    bosses = {}
+    bosses: dict[str, int] = {}
     with path.open(encoding="utf-8") as fh:
         for line in fh:
-            state = json.loads(line)
+            state = cast(StoredNodeState, json.loads(line))
             if state.get("art"):
-                bosses[str(state["id"])] = state["art"]
+                boss = state["art"]
+                assert boss is not None
+                bosses[str(state["id"])] = boss
     return bosses
 
 
@@ -194,13 +212,13 @@ def write_node_bosses(crawl: Path, server: str, event_start: str,
         return None
     out = cache_root / event_start / server / "bosses.json"
     if out.exists():
-        known = json.loads(out.read_text(encoding="utf-8"))
+        known = cast(dict[str, int], json.loads(out.read_text(encoding="utf-8")))
         diff = sorted(int(k) for k in bosses.keys() & known.keys()
                        if bosses[k] != known[k])
         if diff:
             raise SystemExit(
                 f"[node-bosses] {out}: boss lệch ở node {diff} — run "
-                f"{crawl} không cùng cụm/đợt, hoặc boss đổi giữa đợt")
+                + f"{crawl} không cùng cụm/đợt, hoặc boss đổi giữa đợt")
         missing = bosses.keys() - known.keys()
         if not missing:
             print(f"[node-bosses] {out}: khớp {len(bosses)} node")
@@ -211,14 +229,14 @@ def write_node_bosses(crawl: Path, server: str, event_start: str,
     return out
 
 
-def camp_fuel(crawl: Path) -> dict | None:
+def camp_fuel(crawl: Path) -> dict[str, float] | None:
     """standings.json (0x72/0x001c, parse_standings) — Tổng Nhiên Liệu từng
     phe (f2). Run cũ / payload entry lỗi không có file → None để dump bỏ hẳn
     key; FE hiển thị "—" và không highlight theo nhiên liệu."""
     path = crawl / "standings.json"
     if not path.exists():
         return None
-    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw = cast(list[dict[str, float]], json.loads(path.read_text(encoding="utf-8")))
     return {str(row["f1"]): row["f2"] for row in raw if "f2" in row}
 
 
@@ -233,13 +251,13 @@ def dump_run(crawl: Path, config: Path = CONFIG_BASELINE,
     if not config.exists():
         raise SystemExit(
             f"config baseline missing: {config}\n"
-            f"  extract lại: uv run python tools/socket_log/config_extract.py "
-            f"--table CampGVGLO --out {config}")
-    snapshot = json.loads(
-        (crawl / "map-snapshot.json").read_text(encoding="utf-8"))
+            + "  extract lại: uv run python tools/socket_log/config_extract.py "
+            + f"--table CampGVGLO --out {config}")
+    snapshot = cast(StoredSnapshot, json.loads(
+        (crawl / "map-snapshot.json").read_text(encoding="utf-8")))
     owner = {n["id"]: n["owner"] for n in snapshot["nodes"]}
     boards = load_boards_decoded(crawl)
-    meta = json.loads((crawl / "meta.json").read_text(encoding="utf-8"))
+    meta = cast(Metadata, json.loads((crawl / "meta.json").read_text(encoding="utf-8")))
     server = meta.get("server")
     event_start = meta.get("event_start")
     if not server or not event_start:
@@ -250,8 +268,8 @@ def dump_run(crawl: Path, config: Path = CONFIG_BASELINE,
     briefs = info["briefs"]
     guild_names = info["guildNames"]
     guild_power = info["guildPower"]
-    camp_raw = json.loads(config.read_text(encoding="utf-8"))["CampGVGLO"]
-    camp = {
+    camp_raw = cast(dict[str, dict[str, CampConfig]], json.loads(config.read_text(encoding="utf-8")))["CampGVGLO"]
+    camp: dict[int, Camp] = {
         int(rid): {
             "name": row["_name"],
             "type": row["_type"],
@@ -262,7 +280,7 @@ def dump_run(crawl: Path, config: Path = CONFIG_BASELINE,
     }
 
     # Cross-checks that catch a stale join before it ships.
-    missing_base = [n for n, d in BASE_DIR.items()
+    missing_base = [n for n in BASE_DIR
                     if n not in {c["name"] for c in camp.values()}]
     if missing_base:
         raise SystemExit(f"base names not in CampGVG: {missing_base}")
@@ -282,7 +300,7 @@ def dump_run(crawl: Path, config: Path = CONFIG_BASELINE,
     known = {pid for _g, pid, _s, _c in rows}
     # briefs key là str (JSON), pid là int — trừ khác kiểu thì unnamed luôn bằng cả tập
     unnamed = sorted(known - {int(k) for k in briefs})
-    payload = {
+    payload: dict[str, object] = {
         "snapshotAt": snapshot.get("logged_at") or meta["started_at"],
         "camp": {str(g): c for g, c in camp.items()},
         "owner": {str(g): o for g, o in owner.items()},
@@ -303,48 +321,57 @@ def dump_run(crawl: Path, config: Path = CONFIG_BASELINE,
     out.parent.mkdir(parents=True, exist_ok=True)
     atomic_json(out, payload)
     print(f"[sea-to-ui] {out}: {len(camp)} camp rows, {len(owner)} owners, "
-          f"{len(rows)} contribution rows, {len(board_rows)} playerBoard rows, "
-          f"{len(node_scores or {})} node faction scores, {len(fuel or {})} fuel rows, "
-          f"{sum(len(g) for g in guilds_by_faction.values())} guild scores, "
-          f"{len(guild_names)} guild names, {len(guild_power)} guild powers, "
-          f"{len(briefs)} briefs, "
-          f"{len(unnamed)} players without brief")
+          + f"{len(rows)} contribution rows, {len(board_rows)} playerBoard rows, "
+          + f"{len(node_scores or {})} node faction scores, {len(fuel or {})} fuel rows, "
+          + f"{sum(len(g) for g in guilds_by_faction.values())} guild scores, "
+          + f"{len(guild_names)} guild names, {len(guild_power)} guild powers, "
+          + f"{len(briefs)} briefs, "
+          + f"{len(unnamed)} players without brief")
     return out
+
+
+class Arguments(argparse.Namespace):
+    crawl: Path = Path()
+    config: Path = CONFIG_BASELINE
+    out: Path = DEV_DUMP_OUT
+    server: str | None = None
+    snapshot: bool = False
+    node_bosses: bool = False
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--crawl", required=True, type=Path,
+    _ = parser.add_argument("--crawl", required=True, type=Path,
                         help="Run dir của crawler (.tmp/sea-crawl/<run>)")
-    parser.add_argument("--config", default=CONFIG_BASELINE, type=Path,
+    _ = parser.add_argument("--config", default=CONFIG_BASELINE, type=Path,
                         help="Baseline CampGVG (mặc định campgvg.json cạnh module "
-                             "này, đã committed; truyền file extract riêng khi so drift)")
+                             + "này, đã committed; truyền file extract riêng khi so drift)")
     target = parser.add_mutually_exclusive_group()
-    target.add_argument("--out", default=DEV_DUMP_OUT, type=Path,
+    _ = target.add_argument("--out", default=DEV_DUMP_OUT, type=Path,
                         help="Đích JSON cho FE (mặc định public/sea-live-dev.json)")
-    target.add_argument("--snapshot", action="store_true",
+    _ = target.add_argument("--snapshot", action="store_true",
                         help="Ghi snapshot lịch sử vào src/data/snapshots/<YYMMDD>/"
-                             "<server>.json (ngày theo rule 10:00~22:00), "
-                             "kèm bảng boss node")
-    target.add_argument("--node-bosses", action="store_true",
+                             + "<server>.json (ngày theo rule 10:00~22:00), "
+                             + "kèm bảng boss node")
+    _ = target.add_argument("--node-bosses", action="store_true",
                         help="Chỉ ghi/đối chiếu src/data/event-cache/"
-                             "<event-start>/<server>/bosses.json, không dump")
-    parser.add_argument("--server", default=None,
+                             + "<event-start>/<server>/bosses.json, không dump")
+    _ = parser.add_argument("--server", default=None,
                         help="Cụm server của run (mặc định đọc meta.json; override phải khớp)")
-    args = parser.parse_args()
-    meta = json.loads((args.crawl / "meta.json").read_text())
+    args = parser.parse_args(namespace=Arguments())
+    meta = cast(Metadata, json.loads((args.crawl / "meta.json").read_text()))
     server = args.server or meta.get("server")
     if not server or not meta.get("event_start"):
         parser.error("run metadata requires server and event_start")
     if args.server and args.server != meta.get("server"):
         parser.error("--server does not match run metadata")
     if args.node_bosses:
-        write_node_bosses(args.crawl, server, meta["event_start"])
+        _ = write_node_bosses(args.crawl, server, meta["event_start"])
         return
     out = snapshot_out(server) if args.snapshot else args.out
-    dump_run(args.crawl, args.config, out)
+    _ = dump_run(args.crawl, args.config, out)
     if args.snapshot:
-        write_node_bosses(args.crawl, server, meta["event_start"])
+        _ = write_node_bosses(args.crawl, server, meta["event_start"])
 
 
 if __name__ == "__main__":
