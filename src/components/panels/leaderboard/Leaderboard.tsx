@@ -8,7 +8,7 @@ import styles from "./Leaderboard.module.css";
 
 // Web BXH (game chỉ có 2 tab): 3 tab với thứ tự UI
 // Phe → Cá nhân → Cứ điểm (game để Cứ điểm trước — owner muốn Phe lên đầu vì
-// là aggregate chính); tab Phe chia "chung" + một sub-tab mỗi phe.
+// là aggregate chính).
 export function Leaderboard() {
   const board = usePanel((state) => state.board);
   const filterMode = usePanel((state) => state.filterMode);
@@ -20,14 +20,14 @@ export function Leaderboard() {
         <span className={styles.eyebrow}>TOÀN CHIẾN TRƯỜNG</span>
         <label
           className={styles.filterMode}
-          title="Bật: mở dòng là lọc canvas (một dòng tại một thời điểm). Tắt: chỉ đọc, không đụng canvas."
+          title="Bật để mở nhiều dòng cùng lúc. Tắt để mở một dòng và lọc bản đồ theo dòng đó."
         >
           <input
             type="checkbox"
-            checked={filterMode}
-            onChange={(event) => setFilterMode(event.target.checked)}
+            checked={!filterMode}
+            onChange={(event) => setFilterMode(!event.target.checked)}
           />
-          Filter mode
+          Chọn nhiều
         </label>
       </div>
       <div className={styles.boardTabs}>
