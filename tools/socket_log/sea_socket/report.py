@@ -79,6 +79,7 @@ DEV_DUMP_OUT = REPO_ROOT / "public/sea-live-dev.json"
 SNAPSHOT_ROOT = REPO_ROOT / "src/data/snapshots"
 from sea_socket.event_cache import ROOT as CACHE_ROOT
 from sea_socket.event_cache import atomic_json, load_info
+from sea_socket.faction_scores import faction_guilds, validate_faction_scores
 
 VN_TZ = timezone(timedelta(hours=7))
 BATTLE_OPEN_HOUR = 10
@@ -149,16 +150,6 @@ def player_board(boards: dict) -> list:
         rows.append([row["rank"], int(row["player_id"]), row["score"], camp])
     rows.sort()
     return rows
-
-
-def faction_guilds(crawl: Path) -> dict:
-    path = crawl / "guild-scores.json"
-    if not path.exists():
-        return {}
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    factions = raw.get("factions", raw)
-    return {fid: [[g["guild_id"], g["score"]] for g in detail["guilds"]]
-            for fid, detail in factions.items()}
 
 
 def node_faction_scores(crawl: Path) -> dict | None:
@@ -303,15 +294,14 @@ def dump_run(crawl: Path, config: Path = CONFIG_BASELINE,
         "baseDir": BASE_DIR,
     }
     node_scores = node_faction_scores(crawl)
+    validate_faction_scores(guilds_by_faction, node_scores)
     if node_scores is not None:
         payload["nodeFactionScores"] = node_scores
     fuel = camp_fuel(crawl)
     if fuel is not None:
         payload["fuel"] = fuel
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(
-        json.dumps(payload, ensure_ascii=False, indent=1) + "\n",
-        encoding="utf-8")
+    atomic_json(out, payload)
     print(f"[sea-to-ui] {out}: {len(camp)} camp rows, {len(owner)} owners, "
           f"{len(rows)} contribution rows, {len(board_rows)} playerBoard rows, "
           f"{len(node_scores or {})} node faction scores, {len(fuel or {})} fuel rows, "

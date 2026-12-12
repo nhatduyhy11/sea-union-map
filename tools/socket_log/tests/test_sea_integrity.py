@@ -16,15 +16,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from capture.frames import FrameWriter
 from core.decode import encode_varint
+from sea_socket.crawl.factions import fetch_faction_details
 from sea_socket.crawl.router import CrawlRouter, state_throttled
+from sea_socket.faction_scores import faction_guilds, validate_faction_scores
 from sea_socket.protocol import build_request
-
+from sea_socket.report import (
+    BASE_DIR,
+    dump_run,
+)
 
 
 def response(seq: int, module: int, command: int, body: bytes = b"") -> bytes:
     header = bytes([seq, 1, 1, module]) + command.to_bytes(2, "big") + b"\x00"
     return struct.pack(">H", len(header) + len(body)) + header + body
 
+
+def detail_body(faction: int, with_guild: bool = True) -> bytes:
+    inner = b"\x08" + encode_varint(faction) + b"\x18\x01\x28\x01"
+    if with_guild:
+        inner += b"\x12\x04\x08\x64\x10\x0a"
+    return b"\x12" + encode_varint(len(inner)) + inner
 
 
 class RouterTests(unittest.IsolatedAsyncioTestCase):
@@ -84,6 +95,97 @@ class RouterTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(state_throttled({}, b"\x10\x01"))
         self.assertFalse(state_throttled({}, b"\x12\x02\x08\x01"))
 
+
+class FactionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_invalid_response_retries_then_succeeds(self):
+        router = cast(CrawlRouter, create_autospec(CrawlRouter, instance=True))
+        router.node_states = {1: {"id": 1, "art": None, "faction_scores": {3: 10}}}
+        bodies = [detail_body(1), detail_body(2), b"\x08\x00",
+                  detail_body(3, False), detail_body(3), detail_body(4)]
+        router.inject = AsyncMock(side_effect=[({}, body) for body in bodies])
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "sea_socket.crawl.factions.asyncio.sleep", new=AsyncMock()
+        ):
+            result = await fetch_faction_details(cast(Page, object()), router, Path(tmp))
+            self.assertEqual(len(result[3]["guilds"]), 1)
+            self.assertEqual(router.inject.await_count, 6)
+
+    async def test_exhausted_retries_do_not_overwrite_roster(self):
+        router = cast(CrawlRouter, create_autospec(CrawlRouter, instance=True))
+        router.node_states = {}
+        router.inject = AsyncMock(return_value=({}, detail_body(2)))
+        with tempfile.TemporaryDirectory() as tmp, patch(
+            "sea_socket.crawl.factions.asyncio.sleep", new=AsyncMock()
+        ):
+            target = Path(tmp) / "guild-scores.json"
+            _ = target.write_text("existing")
+            with self.assertRaisesRegex(RuntimeError, "faction 1"):
+                _ = await fetch_faction_details(cast(Page, object()), router, Path(tmp))
+            self.assertEqual(target.read_text(), "existing")
+            self.assertEqual(router.inject.await_count, 6)
+
+
+class ExportTests(unittest.TestCase):
+    def test_empty_roster_with_activity_is_rejected(self):
+        with self.assertRaisesRegex(SystemExit, "faction 3"):
+            validate_faction_scores({"3": []}, {"1": {"3": 10}})
+
+    def test_zero_activity_and_timing_difference_are_supported(self):
+        validate_faction_scores({str(f): [] for f in range(1, 5)}, {})
+        validate_faction_scores({"3": [[100, 9]]}, {"1": {"3": 10}})
+
+    def test_export_rejects_missing_roster_before_replacing_snapshot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = list(BASE_DIR)
+            config = {"CampGVGLO": {
+                str(i): {"_name": name, "_type": 1, "_pointRequire": 0}
+                for i, name in enumerate(names, 1)
+            }}
+            _ = (root / "config.json").write_text(json.dumps(config))
+            _ = (root / "map-snapshot.json").write_text(json.dumps({
+                "nodes": [{"id": i, "owner": i} for i in range(1, 5)]
+            }))
+            _ = (root / "meta.json").write_text(json.dumps({
+                "server": "590", "event_start": "261207", "started_at": "test"
+            }))
+            _ = (root / "boards-decoded.json").write_text("{}")
+            _ = (root / "node-states.jsonl").write_text(json.dumps({
+                "id": 1, "faction_scores": {"3": 10}
+            }) + "\n")
+            _ = (root / "guild-scores.json").write_text(json.dumps({
+                str(f): {"faction": f, "guilds": []} for f in range(1, 5)
+            }))
+            target = root / "output.json"
+            _ = target.write_text("existing snapshot")
+            with patch("sea_socket.report.load_info", return_value={
+                "briefs": {}, "guildNames": {}, "guildPower": {}
+            }):
+                with self.assertRaisesRegex(SystemExit, "faction 3"):
+                    _ = dump_run(root, config=root / "config.json", out=target)
+                self.assertEqual(target.read_text(), "existing snapshot")
+                rosters = cast(dict[str, dict[str, object]], json.loads((root / "guild-scores.json").read_text()))
+                rosters["3"]["guilds"] = [{"guild_id": 100, "score": 10}]
+                _ = (root / "guild-scores.json").write_text(json.dumps(rosters))
+                _ = dump_run(root, config=root / "config.json", out=target)
+                exported = cast(dict[str, dict[str, object]], json.loads(target.read_text()))
+                self.assertEqual(exported["factionGuilds"]["3"], [[100, 10]])
+                self.assertEqual(list(root.glob(".output.json.*")), [])
+
+    def test_wrong_identity_missing_faction_and_duplicate_guild_are_rejected(self):
+        for mode in ("identity", "missing", "duplicate"):
+            data: dict[str, dict[str, object]] = {str(f): {"faction": f, "guilds": []} for f in range(1, 5)}
+            if mode == "identity":
+                data["3"]["faction"] = None
+            elif mode == "missing":
+                del data["3"]
+            else:
+                data["3"]["guilds"] = [{"guild_id": 100, "score": 10}] * 2
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _ = (root / "guild-scores.json").write_text(json.dumps(data))
+                with self.assertRaises(SystemExit):
+                    _ = faction_guilds(root)
 
 
 if __name__ == "__main__":

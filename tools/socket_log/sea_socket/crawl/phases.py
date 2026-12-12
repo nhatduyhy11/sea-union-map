@@ -17,6 +17,7 @@ from pathlib import Path
 from playwright.async_api import Page
 
 from sea_socket.crawl.board_codec import decode_boards
+from sea_socket.crawl.factions import fetch_faction_details
 from sea_socket.crawl.briefs import (
     fetch_guild_briefs,
     fetch_player_briefs,
@@ -33,7 +34,6 @@ from sea_socket.event_cache import ROOT as CACHE_ROOT
 from sea_socket.event_cache import info_from_run, load_info, save_info, supplement_briefs
 from sea_socket.protocol import (
     BATTLEFIELD_CMD,
-    FACTION_DETAIL_CMD,
     NODE_STATE_CMD,
     RANK_CMD,
     RANK_FACTION,
@@ -42,14 +42,12 @@ from sea_socket.protocol import (
     RANK_PLAYER,
     SEA_MODULE,
     STANDINGS_CMD,
-    parse_faction_detail,
     parse_map_snapshot,
     parse_node_state,
     parse_standings,
 )
 
 SNAPSHOT_TIMEOUT = 20.0
-FACTION_IDS = (1, 2, 3, 4)
 
 
 def write_json(path: Path, data) -> None:
@@ -162,21 +160,6 @@ async def fetch_global_boards(page: Page, router: CrawlRouter) -> None:
     for kind in (RANK_FACTION, RANK_PLAYER):
         header, body = await router.inject(page, RANK_MODULE, RANK_CMD, [(1, kind)])
         router.board_bodies[(kind, 0)] = (body, header["status"] == 1)
-
-
-async def fetch_faction_details(page: Page, router: CrawlRouter, out_dir: Path) -> dict:
-    """Guild scores (Tổng quan phe, 0x72/0x0024 -> 0x0025) -> guild-scores.json.
-
-    The only server source of per-guild ST totals — the web faction board uses
-    it directly instead of summing node rows.
-    """
-    details = {}
-    for faction_id in FACTION_IDS:
-        _h, body = await router.inject(page, SEA_MODULE, FACTION_DETAIL_CMD, [(1, faction_id)])
-        details[faction_id] = parse_faction_detail(body)
-        await asyncio.sleep(REQUEST_PACE)
-    write_json(out_dir / "guild-scores.json", details)
-    return details
 
 
 async def fetch_guild_names(page: Page, router: CrawlRouter, out_dir: Path,
