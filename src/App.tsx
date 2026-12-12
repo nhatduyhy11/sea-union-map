@@ -1,6 +1,5 @@
 import { AppHeader } from "./components/layout/AppHeader";
 import { AppFooter } from "./components/layout/AppFooter";
-import { NavigationRail } from "./components/layout/NavigationRail";
 import { MapHeader } from "./components/map/map-header";
 import { MapCanvas } from "./components/map/MapCanvas";
 import { MapFooter } from "./components/map/map-footer";
@@ -19,7 +18,6 @@ export function App() {
     <div className={styles.app}>
       <AppHeader />
       <div className={styles.workspace}>
-        <NavigationRail />
         <main className={styles.mainContent}>
           <MapHeader />
           <MapCanvas />
