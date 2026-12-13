@@ -2,8 +2,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, type LucideIcon } from "lucide-react";
 import { useMemo } from "react";
 import { usePreviousDay } from "../../usePreviousDay";
 import { nodeChanges } from "../../../../domain/selectors/board/nodeChanges";
-import { useFocusIslandOnBoard } from "../../../../hooks/useFocusIsland";
-import { useFitMap } from "../../../../hooks/useFitMap";
+import { useFocusIsland } from "../../../../hooks/useFocusIsland";
 import { BossFilter } from "./BossFilter";
 import { NodeBoardFilters } from "./NodeBoardFilters";
 import { NodeBoardRow } from "./NodeBoardRow";
@@ -32,8 +31,7 @@ export function NodeBoard({
   factions: Faction[];
   canvasIconByNode: ReadonlyMap<string, CanvasIcon>;
 }) {
-  const focusIslandOnBoard = useFocusIslandOnBoard();
-  const fitMap = useFitMap(500);
+  const focusIsland = useFocusIsland();
   const previous = usePreviousDay();
   const comparedNodes = useMemo(
     () => nodeChanges(nodes, previous),
@@ -93,8 +91,7 @@ export function NodeBoard({
           entry={entry}
           rank={index + 1}
           canvasIcon={canvasIconByNode.get(entry.island.id)}
-          onOpen={focusIslandOnBoard}
-          onClose={fitMap}
+          onOpen={focusIsland}
         />
       ))}
     </>

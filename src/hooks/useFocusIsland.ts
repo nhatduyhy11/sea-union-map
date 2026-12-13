@@ -18,22 +18,6 @@ export function useFocusIsland() {
   }, []);
 }
 
-// Mở dòng trong BXH Cứ điểm chỉ dời camera để xem nhanh đảo.
-export function useFocusIslandOnBoard() {
-  const { setCenter } = useReactFlow<AppNode, Edge>();
-  return useCallback(
-    (id: string) => {
-      if (useSelection.getState().selected !== null) return;
-      const island = currentMapData().ownedIslands.find(
-        (node) => node.id === id
-      );
-      if (island)
-        setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
-    },
-    [setCenter]
-  );
-}
-
 // Preview từ panel: dời camera + hiện popup, giữ nguyên đảo đang chọn.
 export function usePreviewIsland() {
   const { setCenter } = useReactFlow<AppNode, Edge>();
