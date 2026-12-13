@@ -10,6 +10,7 @@ export function useInspectorFraming(
   panel: RefObject<HTMLElement | null>
 ) {
   const selected = useSelection((state) => state.selected);
+  const openRequest = useSelection((state) => state.openRequest);
   const width = useStore((state) => state.width);
   const height = useStore((state) => state.height);
   const { setViewport } = useReactFlow<AppNode, Edge>();
@@ -51,5 +52,5 @@ export function useInspectorFraming(
       );
     });
     return () => cancelAnimationFrame(frame);
-  }, [canvas, panel, selected, width, height, setViewport]);
+  }, [canvas, panel, selected, openRequest, width, height, setViewport]);
 }

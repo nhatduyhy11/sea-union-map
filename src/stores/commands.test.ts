@@ -32,6 +32,15 @@ test("Opening, switching and closing details preserves the player board and filt
   assert.deepEqual(useMapView.getState().filter, { kind: "player", id: "p1" });
 });
 
+test("Reopening the same island requests camera framing again", () => {
+  openIsland("1-1");
+  const firstRequest = useSelection.getState().openRequest;
+
+  openIsland("1-1");
+  assert.equal(useSelection.getState().selected, "1-1");
+  assert.equal(useSelection.getState().openRequest, firstRequest + 1);
+});
+
 test("Reset closes island details and clears the active ranking filter", () => {
   togglePlayerFilter("p1");
   openIsland("1-1");

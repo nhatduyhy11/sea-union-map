@@ -5,6 +5,8 @@ import { create } from "zustand";
 // store vì cần instance ReactFlow: xem hooks/useFocusIsland.ts.
 interface SelectionState {
   selected: string | null;
+  // Mỗi lần mở là một yêu cầu căn camera, kể cả khi chọn lại cùng đảo.
+  openRequest: number;
   pinned: Set<string>;
   // Đảo đang được trỏ từ panel (BXH cứ điểm / dot plot căn cứ) — node tương
   // ứng trên canvas hiện viền hover như khi rê chuột trực tiếp.
@@ -20,12 +22,14 @@ interface SelectionState {
 export const useSelection = create<SelectionState>()((set) => ({
   // Vào app ở trạng thái trung lập — không mở chi tiết cứ điểm nào.
   selected: null,
+  openRequest: 0,
   pinned: new Set<string>(),
   hovered: null,
   hoverPopover: false,
   hover: (id, showPopover = false) =>
     set({ hovered: id, hoverPopover: id !== null && showPopover }),
-  open: (id) => set({ selected: id }),
+  open: (id) =>
+    set((state) => ({ selected: id, openRequest: state.openRequest + 1 })),
   close: () => set({ selected: null }),
   togglePin: (id) =>
     set((state) => {
