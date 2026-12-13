@@ -62,6 +62,16 @@ export function NodeDetails({
         >
           #{island.id}
         </span>
+        <button
+          type="button"
+          className={styles.titlePin}
+          aria-label="Ghim điểm trên map"
+          aria-pressed={pinned}
+          title={pinned ? "Bỏ ghim điểm trên map" : "Ghim điểm trên map"}
+          onClick={() => onTogglePin(island.id)}
+        >
+          <Pin size={15} aria-hidden="true" />
+        </button>
         <h2 className={styles.title}>
           <span>{island.name}</span>
           {"\u00a0"}
@@ -87,13 +97,6 @@ export function NodeDetails({
         total={visibleTotal}
         attackersTruncated={attackersTruncated}
       />
-      <button
-        className={`${styles.pinDetail} ${pinned ? styles.isPinned : ""}`}
-        onClick={() => onTogglePin(island.id)}
-      >
-        <Pin size={15} />
-        {pinned ? "Bỏ ghim điểm trên map" : "Ghim điểm trên map"}
-      </button>
     </div>
   );
 }
