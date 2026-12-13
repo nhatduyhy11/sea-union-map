@@ -55,8 +55,11 @@
   align-items: center;
   gap: 9px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--border, #eaeef0);
   font-size: 11px;
+}
+
+.playerRow:not(:last-child) {
+  border-bottom: 1px solid var(--border, #eaeef0);
 }
 
 .rank {
