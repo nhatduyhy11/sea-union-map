@@ -8,45 +8,33 @@ import type { AppNode } from "../types";
 
 const FOCUS_OPTIONS = { zoom: 1, duration: 500 } as const;
 
-// Focus một đảo: mở chi tiết, dời camera tới, kéo panel về tab cứ điểm và
-// dọn ô tìm kiếm. Cần instance ReactFlow (setCenter) nên là hook — phần
-// state thuần nằm ở stores, command ở đây chỉ compose. Đi khỏi ranking
-// (nếu đang ở đó) qua setPanelTab cũng reset view BXH.
+// Mở chi tiết và dọn ô tìm kiếm. Canvas tự căn đảo theo vùng còn nhìn thấy.
 export function useFocusIsland() {
-  const { setCenter } = useReactFlow<AppNode, Edge>();
-  return useCallback(
-    (id: string, returnToPlayer?: string) => {
-      const island = currentMapData().ownedIslands.find(
-        (node) => node.id === id
-      );
-      if (!island) return;
-      openIsland(id, returnToPlayer);
-      usePanel.getState().setQuery("");
-      setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
-    },
-    [setCenter]
-  );
+  return useCallback((id: string) => {
+    if (!currentMapData().ownedIslands.some((island) => island.id === id))
+      return;
+    openIsland(id);
+    usePanel.getState().setQuery("");
+  }, []);
 }
 
-// Focus đảo từ bảng BXH (tab Cứ điểm): camera pan + đảo thành selected,
-// panel giữ nguyên ở bảng — không nhảy sang tab chi tiết. Chỉ gọi khi
-// toggle MỞ row (đóng không focus).
+// Mở dòng trong BXH Cứ điểm chỉ dời camera để xem nhanh đảo.
 export function useFocusIslandOnBoard() {
   const { setCenter } = useReactFlow<AppNode, Edge>();
   return useCallback(
     (id: string) => {
+      if (useSelection.getState().selected !== null) return;
       const island = currentMapData().ownedIslands.find(
         (node) => node.id === id
       );
-      if (!island) return;
-      useSelection.getState().open(id);
-      setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
+      if (island)
+        setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
     },
     [setCenter]
   );
 }
 
-// Preview từ panel: dời camera + hiện popup, giữ nguyên tab và đảo đang chọn.
+// Preview từ panel: dời camera + hiện popup, giữ nguyên đảo đang chọn.
 export function usePreviewIsland() {
   const { setCenter } = useReactFlow<AppNode, Edge>();
   const data = useMapData();
@@ -67,7 +55,8 @@ export function usePreviewIsland() {
       if (previewed.current === id) return;
       previewed.current = id;
       useSelection.getState().hover(id, true);
-      setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
+      if (useSelection.getState().selected === null)
+        setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
     },
     [setCenter]
   );

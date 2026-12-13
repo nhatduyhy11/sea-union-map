@@ -1,7 +1,14 @@
+.mapArea {
+  display: flex;
+  flex: 1;
+  min-height: 320px;
+  gap: 12px;
+}
+
 .mapCanvas {
   position: relative;
   flex: 1;
-  min-height: 320px;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--border-canvas, #f0ebdd);
   border-radius: 9px;
@@ -44,8 +51,13 @@
   /* .mainContent mobile cao theo nội dung nên flex: 1 không còn chiều cao
      để chia — canvas tự giữ khung. Vuông: map ngang ~3:2 fit theo bề rộng,
      cao hơn nữa chỉ thừa nền trống. */
-  .mapCanvas {
+  .mapArea {
+    display: block;
     flex: none;
+  }
+
+  .mapCanvas {
+    min-height: 320px;
     aspect-ratio: 1;
   }
 }

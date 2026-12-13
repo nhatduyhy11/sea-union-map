@@ -1,11 +1,12 @@
 import { factionTextColor } from "../../../../utils/theme";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { ChevronRight } from "lucide-react";
 import { compact } from "../../../../utils/format";
 import { bossImageUrl } from "../../../../data/nodeBosses";
 import { FactionScoreBars } from "../../../shared/faction/FactionScoreBars";
 import { isNodeStatus, NODE_STATUS } from "../../../shared/nodeStatus";
 import { useSelection } from "../../../../stores/selection";
+import { useFocusIsland } from "../../../../hooks/useFocusIsland";
 import { PlayerTable } from "../../NodeDetails/PlayerTable";
 import { tintStyle } from "../tint";
 import shared from "../shared.module.css";
@@ -13,10 +14,7 @@ import styles from "./NodeBoard.module.css";
 import type { CanvasIcon } from "../../../../domain/selectors/canvasIcons";
 import type { NodeBoardEntry } from "../../../../domain/selectors/board/types";
 
-// Mở expand = focus đảo trên map (camera pan + selected), panel giữ nguyên ở
-// bảng; đa mở được — camera theo lần expand cuối. Đóng expand thì fit toàn
-// map, đồng thời gỡ selection nếu đảo đó đang được chọn. Ngược lại, selection
-// bị gỡ từ nơi khác (Esc, reset) thì mọi row đang mở tự thu gọn.
+// Mở dòng xem nhanh điểm trên BXH; nút chi tiết mở panel riêng.
 // Row có trạng thái icon canvas hiện icon đó trước tổng điểm.
 export function NodeBoardRow({
   entry,
@@ -33,17 +31,7 @@ export function NodeBoardRow({
 }) {
   const { island, owner } = entry;
   const hover = useSelection((state) => state.hover);
-  const detailsRef = useRef<HTMLDetailsElement>(null);
-  useEffect(
-    () =>
-      useSelection.subscribe((state, prev) => {
-        if (state.selected === null && prev.selected !== null) {
-          const details = detailsRef.current;
-          if (details?.open) details.open = false;
-        }
-      }),
-    []
-  );
+  const focusIsland = useFocusIsland();
   // Lọc danh sách hoặc đổi tab có thể gỡ row trước khi mouseleave chạy.
   useEffect(
     () => () => {
@@ -68,17 +56,12 @@ export function NodeBoardRow({
     .join(" ");
   return (
     <details
-      ref={detailsRef}
       className={shared.item}
       onMouseEnter={() => hover(island.id)}
       onMouseLeave={() => hover(null)}
       onToggle={(event) => {
         if ((event.target as HTMLDetailsElement).open) onOpen(island.id);
-        else {
-          if (useSelection.getState().selected === island.id)
-            useSelection.getState().close();
-          onClose();
-        }
+        else if (useSelection.getState().selected === null) onClose();
       }}
     >
       <summary
@@ -125,6 +108,9 @@ export function NodeBoardRow({
       </summary>
       <div className={`${shared.allocation} ${styles.nodeAllocation}`}>
         <FactionScoreBars scores={entry.scores} total={entry.total} hideEmpty />
+        <button type="button" onClick={() => focusIsland(island.id)}>
+          Xem chi tiết
+        </button>
         {entry.attackers.length > 0 && (
           <div className={styles.playerBlock}>
             <PlayerTable attackers={entry.attackers} />

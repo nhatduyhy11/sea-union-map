@@ -1,0 +1,78 @@
+.inspector {
+  display: flex;
+  flex: 0 0 clamp(280px, 32%, 360px);
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--border, #dfe4e8);
+  border-radius: 9px;
+  background: var(--surface-panel, #f8fafa);
+}
+
+.controls {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  min-height: 38px;
+  padding-inline: 6px;
+}
+
+.close {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  color: var(--text-secondary, #5d707b);
+}
+
+.close:hover {
+  color: var(--accent, #0d8a65);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.handle {
+  display: none;
+}
+
+/* Màn hẹp giữ toàn bộ bề rộng map. Sheet không chặn phần màn phía trên. */
+@media (max-width: 1000px) {
+  .inspector {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 1050;
+    height: min(52dvh, 460px);
+    padding-bottom: env(safe-area-inset-bottom);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -6px 24px #0003;
+  }
+
+  .inspector[data-expanded="true"] {
+    height: 90dvh;
+  }
+
+  .controls {
+    min-height: 44px;
+  }
+
+  .handle {
+    position: absolute;
+    inset: 0 52px;
+    display: grid;
+    place-items: center;
+    touch-action: none;
+  }
+
+  .handle span {
+    width: 38px;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--text-muted, #7d8f9a);
+  }
+}

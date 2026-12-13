@@ -2,41 +2,16 @@
 // Gọi qua getState() để là hàm thuần (tham chiếu ổn, dùng được trong useMemo
 // mà không cần thêm vào dependency).
 import { useMapView } from "./mapView";
-import { usePanel, type MapTab, type RankingBoard } from "./panel";
+import { usePanel, type RankingBoard } from "./panel";
 import { useSelection } from "./selection";
 import type { MapFilter } from "../domain/buildMapNodes";
 
-// Mở đảo từ canvas: bật chi tiết + kéo panel về tab cứ điểm. Rời ranking
-// (nếu đang ở đó) cũng reset view BXH.
-export function openIsland(id: string, returnToPlayer?: string) {
-  setPanelTab("node");
-  useSelection.getState().open(id, returnToPlayer);
+export function openIsland(id: string) {
+  useSelection.getState().open(id);
 }
 
-// Đóng đảo mở từ BXH cá nhân thì quay lại board đó; nguồn khác về căn cứ.
 export function closeIsland() {
-  const selection = useSelection.getState();
-  const returnToPlayer =
-    selection.selected !== null && usePanel.getState().tab === "node"
-      ? selection.returnToPlayer
-      : null;
-  selection.close();
-  if (returnToPlayer !== null) {
-    setRankingBoard("player");
-    setPanelTab("ranking");
-    usePanel.getState().setOpenPlayer(returnToPlayer);
-    if (usePanel.getState().filterMode)
-      setCanvasFilter({ kind: "player", id: returnToPlayer });
-  }
-}
-
-// Đổi tab panel: đi khỏi ranking thì reset view BXH (filter all + đóng hết
-// expansion). Vào/tiếp tục tab khác không đụng gì.
-export function setPanelTab(tab: MapTab) {
-  useSelection.setState({ returnToPlayer: null });
-  if (usePanel.getState().tab === "ranking" && tab !== "ranking")
-    resetRankingView();
-  usePanel.getState().setTab(tab);
+  useSelection.getState().close();
 }
 
 // Đổi board BXH: reset view — mỗi tab drill-down bắt đầu từ all, đóng hết.
