@@ -113,7 +113,7 @@ export function PlayerBoard({ players }: { players: LeaderboardPlayer[] }) {
                 onBlur={clear}
                 onClick={() => {
                   clear();
-                  focusIsland(entry.nodeId, player.id);
+                  focusIsland(entry.nodeId);
                 }}
               >
                 <span>Đảo {entry.nodeId}</span>

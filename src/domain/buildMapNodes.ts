@@ -110,7 +110,10 @@ export function buildMapNodes(
         pinned: state.pinned.has(island.id),
         showAll: state.showAll,
         active: island.id === state.selected,
-        dim: state.matched !== null && !state.matched.has(island.id),
+        dim:
+          island.id !== state.selected &&
+          state.matched !== null &&
+          !state.matched.has(island.id),
         matched: state.matched?.has(island.id) ?? false,
         frontline: front && { rival: front.rival, ratio: front.ratio },
         defend: defendNodeIds.has(island.id),

@@ -81,7 +81,7 @@ export function useInitialFraming(fitZoom: number | null): {
 }
 
 // Fit toàn cảnh — consumed directly by the components that re-frame the map
-// (nút fit của MapToolbar, đổi phe ở BaseCarousel), not
+// (nút fit của MapToolbar), not
 // routed through any store. `duration` > 0 = zoom ra mượt thay vì nhảy khung.
 export function useFitMap(duration: number = FIT_VIEW_OPTIONS.duration) {
   const { fitView } = useReactFlow<AppNode, Edge>();

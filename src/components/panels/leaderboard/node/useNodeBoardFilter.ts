@@ -91,9 +91,9 @@ export function useNodeBoardFilter(
     [active, filterMode, filtered]
   );
   useEffect(() => {
-    const { setNodeHighlight } = useMapView.getState();
-    setNodeHighlight(highlight);
-    return () => setNodeHighlight(null);
+    const { setRankingHighlight } = useMapView.getState();
+    setRankingHighlight(highlight);
+    return () => setRankingHighlight(null);
   }, [highlight]);
   const displayNodes = useMemo(() => {
     if (sort === "none") return filtered;

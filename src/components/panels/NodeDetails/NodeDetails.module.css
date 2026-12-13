@@ -57,6 +57,25 @@
   margin-top: 25px;
 }
 
+.titlePin {
+  display: grid;
+  flex: 0 0 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--text-secondary, #5d707b);
+}
+
+.titlePin:hover,
+.titlePin[aria-pressed="true"] {
+  color: var(--accent, #0c8a63);
+  background: var(--accent-subtle, #e0f2ea);
+}
+
+.titlePin[aria-pressed="true"] svg {
+  fill: currentColor;
+}
+
 .title {
   min-width: 0;
   font-size: 20px;

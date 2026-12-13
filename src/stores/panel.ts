@@ -1,20 +1,18 @@
 import { create } from "zustand";
 
-export type MapTab = "node" | "ranking";
 // Top tabs của bảng xếp hạng — thứ tự UI: Phe trước (aggregate chính),
 // rồi Cá nhân, Cứ điểm.
 export type RankingBoard = "faction" | "player" | "node";
 
-// State UI của panel phải: tab đang mở, sub-tab bảng xếp hạng, ô tìm kiếm.
+// State UI của BXH và ô tìm kiếm.
 // Query nằm đây (không phải toolbar-local) vì focusIsland cần xoá nó cùng
-// lúc với việc chuyển tab.
+// lúc mở chi tiết đảo.
 //
 // filterMode + expansion state của BXH cũng nằm đây (không local component)
 // để command reset view chạm được từ một nơi: filterMode là state panel sống
-// qua các lần đổi tab; openGuild/selectedMember/openFaction là accordion
-// filter-mode của BXH (reset khi đổi board / rời ranking / collapse).
+// qua các lần đổi bảng; openGuild/selectedMember/openFaction là accordion
+// filter-mode của BXH (reset khi đổi board / collapse).
 interface PanelState {
-  tab: MapTab;
   board: RankingBoard;
   query: string;
   // BXH có side-effect lên canvas (mở row = lọc) hay thuần đọc. Default bật.
@@ -27,7 +25,6 @@ interface PanelState {
   openPlayer: string | null;
   // Faction row đang expand — thuần view, không filter.
   openFaction: string | null;
-  setTab: (tab: MapTab) => void;
   setBoard: (board: RankingBoard) => void;
   setQuery: (query: string) => void;
   setFilterMode: (filterMode: boolean) => void;
@@ -38,8 +35,6 @@ interface PanelState {
 }
 
 export const usePanel = create<PanelState>()((set) => ({
-  // Vào app là BXH trước — người dùng nắm cục diện trước khi đụng map.
-  tab: "ranking",
   board: "faction",
   query: "",
   filterMode: true,
@@ -47,7 +42,6 @@ export const usePanel = create<PanelState>()((set) => ({
   selectedMember: null,
   openPlayer: null,
   openFaction: null,
-  setTab: (tab) => set({ tab }),
   setBoard: (board) => set({ board }),
   setQuery: (query) => set({ query }),
   setFilterMode: (filterMode) => set({ filterMode }),

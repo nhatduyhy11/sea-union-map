@@ -1,0 +1,121 @@
+import { useLayoutEffect, useRef, useState, type Ref } from "react";
+import { X } from "lucide-react";
+import { closeIsland } from "../../stores/commands";
+import { useSelection } from "../../stores/selection";
+import { BaseDetails } from "./BaseDetails";
+import { NodeDetails } from "./NodeDetails";
+import { useNodeDetails } from "./useNodeDetails";
+import styles from "./IslandInspector.module.css";
+
+export function IslandInspector({ panelRef }: { panelRef: Ref<HTMLElement> }) {
+  const details = useNodeDetails();
+  return details && <Inspector details={details} panelRef={panelRef} />;
+}
+
+function Inspector({
+  details,
+  panelRef,
+}: {
+  details: NonNullable<ReturnType<typeof useNodeDetails>>;
+  panelRef: Ref<HTMLElement>;
+}) {
+  const { island } = details;
+  const pinned = useSelection((state) => state.pinned.has(island.id));
+  const togglePin = useSelection((state) => state.togglePin);
+  const [expanded, setExpanded] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const dragged = useRef(false);
+
+  useLayoutEffect(() => {
+    const previous = document.activeElement;
+    const closeButton = close.current;
+    const panel = closeButton?.closest("aside");
+    closeButton?.focus({ preventScroll: true });
+    return () => {
+      const active = document.activeElement;
+      if (
+        previous instanceof HTMLElement &&
+        previous.isConnected &&
+        (active === document.body || panel?.contains(active))
+      ) {
+        previous.focus({ preventScroll: true });
+      }
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [island.id]);
+
+  return (
+    <aside
+      ref={panelRef}
+      className={styles.inspector}
+      data-expanded={expanded}
+      aria-label={`Chi tiết ${island.name}`}
+    >
+      <div className={styles.controls}>
+        <button
+          type="button"
+          className={styles.handle}
+          aria-label={
+            expanded ? "Thu gọn bảng chi tiết" : "Mở rộng bảng chi tiết"
+          }
+          aria-expanded={expanded}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            dragStart.current = event.clientY;
+            dragged.current = false;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => {
+            dragStart.current = null;
+          }}
+          onPointerUp={(event) => {
+            if (dragStart.current === null) return;
+            const distance = event.clientY - dragStart.current;
+            dragStart.current = null;
+            if (Math.abs(distance) >= 28) {
+              dragged.current = true;
+              setExpanded(distance < 0);
+            }
+          }}
+          onClick={(event) => {
+            if (!dragged.current || event.detail === 0)
+              setExpanded((value) => !value);
+            dragged.current = false;
+          }}
+        >
+          <span />
+        </button>
+        <button
+          ref={close}
+          type="button"
+          className={styles.close}
+          aria-label="Đóng chi tiết"
+          onClick={closeIsland}
+        >
+          <X size={18} />
+        </button>
+      </div>
+      <div className={styles.body} ref={body}>
+        {island.base ? (
+          <BaseDetails
+            island={island}
+            pinned={pinned}
+            onTogglePin={togglePin}
+          />
+        ) : (
+          <NodeDetails
+            key={island.id}
+            details={details}
+            pinned={pinned}
+            onTogglePin={togglePin}
+          />
+        )}
+      </div>
+    </aside>
+  );
+}

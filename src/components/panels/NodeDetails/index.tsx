@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from "react";
-import { Pin, X } from "lucide-react";
+import { Pin } from "lucide-react";
 import { bossImageUrl } from "../../../data/nodeBosses";
 import { compact } from "../../../utils/format";
 import { FactionScoreBars } from "../../shared/faction/FactionScoreBars";
@@ -11,14 +11,12 @@ import type { NodeDetailData } from "../../../domain/selectors/nodeDetails";
 export interface NodeDetailsProps {
   details: NodeDetailData;
   pinned: boolean;
-  onClose: () => void;
   onTogglePin: (id: string) => void;
 }
 
 export function NodeDetails({
   details,
   pinned,
-  onClose,
   onTogglePin,
 }: NodeDetailsProps) {
   const { island, owner, scores, total, attackers } = details;
@@ -32,7 +30,7 @@ export function NodeDetails({
     visibleTotal,
     selectedFaction
   );
-  // Căn cứ phe render BaseDetails (Sidebar) — ở đây luôn là đảo thường.
+  // Căn cứ phe render BaseDetails — ở đây luôn là đảo thường.
   const bossId = island.monsterId;
   const bossImage = bossId ? bossImageUrl(bossId) : undefined;
   return (
@@ -48,9 +46,6 @@ export function NodeDetails({
     >
       <div className={styles.detailTop}>
         <span className={styles.eyebrow}>THÔNG TIN CỨ ĐIỂM</span>
-        <button aria-label="Đóng chi tiết" onClick={onClose}>
-          <X size={17} />
-        </button>
       </div>
       <div className={styles.titleRow}>
         <span
@@ -67,6 +62,16 @@ export function NodeDetails({
         >
           #{island.id}
         </span>
+        <button
+          type="button"
+          className={styles.titlePin}
+          aria-label="Ghim điểm trên map"
+          aria-pressed={pinned}
+          title={pinned ? "Bỏ ghim điểm trên map" : "Ghim điểm trên map"}
+          onClick={() => onTogglePin(island.id)}
+        >
+          <Pin size={15} aria-hidden="true" />
+        </button>
         <h2 className={styles.title}>
           <span>{island.name}</span>
           {"\u00a0"}
@@ -92,13 +97,6 @@ export function NodeDetails({
         total={visibleTotal}
         attackersTruncated={attackersTruncated}
       />
-      <button
-        className={`${styles.pinDetail} ${pinned ? styles.isPinned : ""}`}
-        onClick={() => onTogglePin(island.id)}
-      >
-        <Pin size={15} />
-        {pinned ? "Bỏ ghim điểm trên map" : "Ghim điểm trên map"}
-      </button>
     </div>
   );
 }

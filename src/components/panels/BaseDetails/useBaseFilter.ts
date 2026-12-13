@@ -71,9 +71,9 @@ export function useBaseFilter(factionId: string, stats: FactionIslandStats) {
   }, [stats, activeFilter, applied, value, below, upper]);
 
   useEffect(() => {
-    const { setNodeHighlight } = useMapView.getState();
-    setNodeHighlight(highlight);
-    return () => setNodeHighlight(null);
+    const { setBaseHighlight } = useMapView.getState();
+    setBaseHighlight(highlight);
+    return () => setBaseHighlight(null);
   }, [highlight]);
   return {
     activeFilter,

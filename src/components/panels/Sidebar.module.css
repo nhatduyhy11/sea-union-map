@@ -7,32 +7,7 @@
   flex-direction: column;
 }
 
-.tabs {
-  display: flex;
-  height: 64px;
-  border-bottom: 1px solid var(--border, #e4e8ea);
-  padding: 0 20px;
-  gap: 21px;
-  flex-shrink: 0;
-}
-
-.tabs button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-muted, #7d8f9a);
-  font-size: 11px;
-  border-bottom: 2px solid transparent;
-}
-
-.tabs button.selected {
-  color: var(--accent, #0d8a65);
-  border-color: var(--accent, #0f9d76);
-}
-
-/* Vùng nội dung giữa (BXH / chi tiết cứ điểm): scroll cục bộ trong cột —
-   expand guild/player không được đẩy chiều cao app. min-height: 0 là bắt
-   buộc để flex con co được dưới content size và overflow hoạt động. */
+/* Giữ cuộn trong cột BXH trên desktop. */
 .body {
   flex: 1;
   min-height: 0;
@@ -60,9 +35,5 @@
     border-top: 1px solid var(--border, #dfe4e8);
     max-height: none;
     min-height: 100dvh;
-  }
-
-  .tabs {
-    height: 54px;
   }
 }

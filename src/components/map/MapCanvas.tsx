@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ReactFlow, Background, Controls, useStore } from "@xyflow/react";
 import { mapBounds } from "../../data/map-layout";
 import {
@@ -6,6 +6,8 @@ import {
   useFitZoom,
   useInitialFraming,
 } from "../../hooks/useFitMap";
+import { IslandInspector } from "../panels/IslandInspector";
+import { useInspectorFraming } from "../../hooks/useInspectorFraming";
 import { useEscUnselect } from "../../hooks/useEscUnselect";
 import { useMapGraph } from "./useMapGraph";
 import { useTheme } from "../../stores/theme";
@@ -20,7 +22,6 @@ import { MapBackdrop } from "./map-backdrop";
 import styles from "./MapCanvas.module.css";
 import { useHistoryClock } from "./useHistoryClock";
 import { stopHistory } from "../../stores/historyPlayback";
-import { useEffect } from "react";
 
 const nodeTypes = { island: IslandNode };
 const edgeTypes = { route: RouteEdge };
@@ -48,49 +49,56 @@ export function MapCanvas() {
   const canvasBg = useDebug((state) => state.canvasBg);
   const fitZoom = useFitZoom();
   const { autoFit, maxZoom } = useInitialFraming(fitZoom);
+  const canvasRef = useRef<HTMLDivElement>(null);
+  const inspectorRef = useRef<HTMLElement>(null);
+  useInspectorFraming(canvasRef, inspectorRef);
   useEscUnselect();
   return (
-    <div
-      className={styles.mapCanvas}
-      style={{ background: canvasBg === "#fefdfa" ? undefined : canvasBg }}
-    >
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        nodeOrigin={[0.5, 0.5]}
-        onNodeMouseEnter={(_, node) => canHover() && setHoveredNode(node.id)}
-        onNodeMouseLeave={() => setHoveredNode(null)}
-        fitView={autoFit}
-        fitViewOptions={FIT_VIEW_OPTIONS}
-        // Sàn zoom = đúng mức fit toàn map của canvas hiện tại: zoom-out tối
-        // đa là thấy trọn map, không nhỏ hơn — tự theo kích thước màn hình.
-        minZoom={fitZoom ?? FALLBACK_MIN_ZOOM}
-        maxZoom={maxZoom}
-        translateExtent={mapBounds}
-        nodesDraggable={false}
-        nodesConnectable={false}
-        edgesReconnectable={false}
-        elementsSelectable={false}
-        deleteKeyCode={null}
-        colorMode={theme}
-        proOptions={{ hideAttribution: true }}
+    <div className={styles.mapArea}>
+      <div
+        ref={canvasRef}
+        className={styles.mapCanvas}
+        style={{ background: canvasBg === "#fefdfa" ? undefined : canvasBg }}
       >
-        <MapBackdrop nodes={nodes} hoveredId={hoveredNode ?? linkedNode} />
-        <Background
-          color={theme === "dark" ? "#354552" : "#ece7d7"}
-          gap={40}
-          size={1}
-        />
-        <Controls showInteractive={false} fitViewOptions={FIT_VIEW_OPTIONS} />
-        {debug && <CanvasDebugGrid />}
-        <ZoomLabel />
-      </ReactFlow>
-      <FilterChip />
-      <div className={styles.watermark} aria-hidden>
-        HUNTERS [s517]
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          nodeOrigin={[0.5, 0.5]}
+          onNodeMouseEnter={(_, node) => canHover() && setHoveredNode(node.id)}
+          onNodeMouseLeave={() => setHoveredNode(null)}
+          fitView={autoFit}
+          fitViewOptions={FIT_VIEW_OPTIONS}
+          // Sàn zoom = đúng mức fit toàn map của canvas hiện tại: zoom-out tối
+          // đa là thấy trọn map, không nhỏ hơn — tự theo kích thước màn hình.
+          minZoom={fitZoom ?? FALLBACK_MIN_ZOOM}
+          maxZoom={maxZoom}
+          translateExtent={mapBounds}
+          nodesDraggable={false}
+          nodesConnectable={false}
+          edgesReconnectable={false}
+          elementsSelectable={false}
+          deleteKeyCode={null}
+          colorMode={theme}
+          proOptions={{ hideAttribution: true }}
+        >
+          <MapBackdrop nodes={nodes} hoveredId={hoveredNode ?? linkedNode} />
+          <Background
+            color={theme === "dark" ? "#354552" : "#ece7d7"}
+            gap={40}
+            size={1}
+          />
+          <Controls showInteractive={false} fitViewOptions={FIT_VIEW_OPTIONS} />
+          {debug && <CanvasDebugGrid />}
+          <ZoomLabel />
+        </ReactFlow>
+        <FilterChip />
+        <div className={styles.watermark} aria-hidden>
+          HUNTERS [s517]
+        </div>
       </div>
+      <IslandInspector panelRef={inspectorRef} />
     </div>
   );
 }

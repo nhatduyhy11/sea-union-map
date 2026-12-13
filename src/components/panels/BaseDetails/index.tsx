@@ -1,9 +1,8 @@
-import { useEffect, useMemo, type CSSProperties } from "react";
-import { Pin, X } from "lucide-react";
+import { useMemo, type CSSProperties } from "react";
+import { Pin } from "lucide-react";
 import { factionFlagUrl } from "../../../data/factionFlags";
 import { factionIslandStats, rankFactions } from "../../../domain/selectors";
-import { useDataset, useMapData } from "../../../stores/dataset";
-import { useSelection } from "../../../stores/selection";
+import { useMapData } from "../../../stores/dataset";
 import { useFocusIsland } from "../../../hooks/useFocusIsland";
 import {
   FactionFlag,
@@ -24,29 +23,15 @@ import type { Island } from "../../../types";
 export interface BaseDetailsProps {
   island: Island;
   pinned: boolean;
-  // Không truyền = căn cứ mặc định của tab (chưa chọn đảo): ẩn nút đóng.
-  onClose?: () => void;
   onTogglePin: (id: string) => void;
 }
 
 // Chi tiết căn cứ = thống kê phe sở hữu căn cứ: tóm tắt như BXH Phe + điểm
 // phe dồn vào từng tập đảo (chiếm / mất / chưa đủ điểm).
-export function BaseDetails({
-  island,
-  pinned,
-  onClose,
-  onTogglePin,
-}: BaseDetailsProps) {
+export function BaseDetails({ island, pinned, onTogglePin }: BaseDetailsProps) {
   const { factionBoard, islandStatsByFaction } = useMapData();
   const factionId = island.owner ?? island.id;
   const flag = factionFlagUrl(factionId);
-  const server = useDataset((state) => state.server);
-  // Căn cứ người dùng chọn (có onClose) được nhớ theo cụm để đóng chi tiết đảo
-  // thì quay về đúng căn cứ. Căn cứ mặc định không ghi, để vẫn bám phe top 1.
-  const chosen = Boolean(onClose);
-  useEffect(() => {
-    if (chosen) useSelection.getState().rememberBase(server, factionId);
-  }, [chosen, server, factionId]);
   const entry = factionBoard.find((faction) => faction.id === factionId);
   const rank = useMemo(
     () => rankFactions(factionBoard).get(factionId),
@@ -79,11 +64,6 @@ export function BaseDetails({
             </p>
           </InfoHint>
         </span>
-        {onClose && (
-          <button aria-label="Đóng chi tiết" onClick={onClose}>
-            <X size={17} />
-          </button>
-        )}
       </div>
       <BaseCarousel factionId={factionId} />
       <div

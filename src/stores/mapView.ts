@@ -10,15 +10,16 @@ interface MapViewState {
   // Filter guild/player đang bật; null = all. Chỉ BXH ghi (legend đã
   // display-only) — một filter tại một thời điểm.
   filter: MapFilter | null;
-  // Tập đảo được highlight trực tiếp (filter trạng thái ở chi tiết căn cứ);
-  // khi bật thì thay cho filter guild/player. null = không highlight.
-  nodeHighlight: ReadonlySet<string> | null;
+  // Mỗi panel giữ tập đảo đang lọc riêng để khi đóng chi tiết vẫn còn lọc BXH.
+  rankingHighlight: ReadonlySet<string> | null;
+  baseHighlight: ReadonlySet<string> | null;
   setShowAll: (showAll: boolean) => void;
   setFilter: (filter: MapFilter | null) => void;
   // Toggle: chọn lại filter đang bật quay về all.
   toggleFilter: (filter: MapFilter) => void;
   resetFilter: () => void;
-  setNodeHighlight: (ids: ReadonlySet<string> | null) => void;
+  setRankingHighlight: (ids: ReadonlySet<string> | null) => void;
+  setBaseHighlight: (ids: ReadonlySet<string> | null) => void;
 }
 
 const sameFilter = (a: MapFilter, b: MapFilter) =>
@@ -27,7 +28,8 @@ const sameFilter = (a: MapFilter, b: MapFilter) =>
 export const useMapView = create<MapViewState>()((set) => ({
   showAll: false,
   filter: null,
-  nodeHighlight: null,
+  rankingHighlight: null,
+  baseHighlight: null,
   setShowAll: (showAll) => set({ showAll }),
   setFilter: (filter) => set({ filter }),
   toggleFilter: (filter) =>
@@ -35,5 +37,9 @@ export const useMapView = create<MapViewState>()((set) => ({
       filter: state.filter && sameFilter(state.filter, filter) ? null : filter,
     })),
   resetFilter: () => set({ filter: null }),
-  setNodeHighlight: (nodeHighlight) => set({ nodeHighlight }),
+  setRankingHighlight: (rankingHighlight) => set({ rankingHighlight }),
+  setBaseHighlight: (baseHighlight) => set({ baseHighlight }),
 }));
+
+export const selectNodeHighlight = (state: MapViewState) =>
+  state.baseHighlight ?? state.rankingHighlight;
