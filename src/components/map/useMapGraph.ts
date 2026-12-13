@@ -6,7 +6,7 @@ import { buildMapNodes, matchNodeIds } from "../../domain/buildMapNodes";
 import { openIsland } from "../../stores/commands";
 import { useDataset, useMapData } from "../../stores/dataset";
 import { useDebug } from "../../stores/debug";
-import { useMapView } from "../../stores/mapView";
+import { selectNodeHighlight, useMapView } from "../../stores/mapView";
 import { useSelection } from "../../stores/selection";
 import type { Edge } from "@xyflow/react";
 import type { AppNode } from "../../types";
@@ -21,7 +21,7 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
   const togglePin = useSelection((state) => state.togglePin);
   const showAll = useMapView((state) => state.showAll);
   const filter = useMapView((state) => state.filter);
-  const nodeHighlight = useMapView((state) => state.nodeHighlight);
+  const nodeHighlight = useMapView(selectNodeHighlight);
   const debug = useDebug((state) => state.debug);
   const neutralColor = useDebug((state) => state.neutralColor);
   const neutralOpacity = useDebug((state) => state.neutralOpacity);
@@ -52,8 +52,8 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
     }
     return locked;
   }, [ownedIslands, round, day]);
-  // Node ids được highlight — dim phần còn lại. Highlight trực tiếp (chi
-  // tiết căn cứ) thắng filter guild/player.
+  // Highlight trực tiếp từ chi tiết căn cứ hoặc BXH Cứ điểm ưu tiên hơn
+  // filter guild/player.
   const matched = useMemo(
     () =>
       nodeHighlight
