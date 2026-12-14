@@ -17,11 +17,6 @@
   background: color-mix(in srgb, var(--tint) 10%, var(--surface, #ffffff));
 }
 
-.rank {
-  font-size: 10px;
-  color: var(--text-muted, #8496a1);
-}
-
 /* Mobile: đẩy tên căn cứ khỏi carousel; desktop chỉ cần margin của carousel. */
 @media (max-width: 760px) {
   .title {

@@ -4,11 +4,7 @@ import { factionFlagUrl } from "../../../data/factionFlags";
 import { factionIslandStats, rankFactions } from "../../../domain/selectors";
 import { useMapData } from "../../../stores/dataset";
 import { useFocusIsland } from "../../../hooks/useFocusIsland";
-import {
-  FactionFlag,
-  FactionLines,
-  ScoreCol,
-} from "../../shared/faction/FactionSummary";
+import { ResponsiveFactionSummary } from "../../shared/faction/FactionSummary";
 import detail from "../NodeDetails/NodeDetails.module.css";
 import styles from "./BaseDetails.module.css";
 import background from "../../shared/faction/FactionBackground.module.css";
@@ -85,12 +81,7 @@ export function BaseDetails({ island, pinned, onTogglePin }: BaseDetailsProps) {
               } as CSSProperties
             }
           >
-            <span className={styles.rank} title="Hạng theo điểm phe">
-              {rank}
-            </span>
-            <FactionFlag entry={entry} />
-            <FactionLines entry={entry} />
-            <ScoreCol entry={entry} />
+            <ResponsiveFactionSummary entry={entry} rank={rank ?? 0} />
           </div>
         )}
         <NodeFilterChips
