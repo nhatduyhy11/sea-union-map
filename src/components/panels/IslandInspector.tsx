@@ -93,7 +93,8 @@ function Inspector({
             dragStart.current = null;
             if (Math.abs(distance) >= 28) {
               dragged.current = true;
-              setExpanded(distance < 0);
+              if (distance > 0 && !expanded) closeIsland();
+              else setExpanded(distance < 0);
             }
           }}
           onClick={(event) => {
