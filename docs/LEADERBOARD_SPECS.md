@@ -80,6 +80,8 @@ Contract: **mỗi tab dùng đúng bảng server của tab đó**, chỉ những
 
 ### Bố cục responsive
 
+- Card phe trong BXH và chi tiết căn cứ đổi theo chiều rộng card: khi vùng tóm tắt rộng ≤260px, ba thống kê đảo xuống hàng riêng; tên có thể xuống dòng, điểm và nhiên liệu giữ đủ nội dung.
+
 - Canvas lấy phần chiều cao còn lại sau các vùng điều khiển trong workspace; không dùng tỉ lệ vuông cố định. Ở ≤1000px, header ứng dụng và cụm map/điều khiển chiếm một viewport trước BXH; chiều cao tối thiểu của map được ưu tiên khi màn quá nhỏ hoặc nội dung điều khiển xuống nhiều dòng.
 - Màn ngang rộng ≤1000px và cao ≤760px, hoặc màn ngang cao ≤600px, dùng header/heading/toolbar/footer gọn. Mobile dọc cao ≤650px giảm khoảng cách và giữ canvas tối thiểu 160px; các chế độ khác giữ tối thiểu `min(180px, 36dvh)`. Legend và lịch sử luôn có đủ chiều cao nội dung, không đè lên BXH.
 - Zoom ban đầu và trần zoom dùng cùng breakpoint 1000px với workspace, cập nhật khi đổi kích thước. Nút Toàn cảnh vẫn fit toàn map; đảo đang mở được căn theo vùng canvas còn nhìn thấy.

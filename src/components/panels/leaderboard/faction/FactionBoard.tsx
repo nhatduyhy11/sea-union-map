@@ -9,11 +9,7 @@ import {
 } from "../../../../domain/selectors";
 import { toggleFactionView } from "../../../../stores/commands";
 import { usePanel } from "../../../../stores/panel";
-import {
-  FactionFlag,
-  FactionLines,
-  ScoreCol,
-} from "../../../shared/faction/FactionSummary";
+import { ResponsiveFactionSummary } from "../../../shared/faction/FactionSummary";
 import { InfoHint } from "../../../shared/InfoHint";
 import { GuildList } from "./GuildAccordion";
 import styles from "./FactionBoard.module.css";
@@ -139,10 +135,7 @@ function FactionItem({
             : undefined
         }
       >
-        <span className={shared.rank}>{rank}</span>
-        <FactionFlag entry={entry} />
-        <FactionLines entry={entry} />
-        <ScoreCol entry={entry} />
+        <ResponsiveFactionSummary entry={entry} rank={rank} />
         <ChevronRight size={13} />
       </summary>
       <GuildList faction={entry} filterMode={filterMode} />

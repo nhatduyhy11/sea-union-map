@@ -43,7 +43,13 @@ export function FactionFlag({
 }
 
 // Tên phe, guild/LC và ba tập đảo: owned / claimable / touched.
-export function FactionLines({ entry }: { entry: FactionBoardEntry }) {
+export function FactionLines({
+  entry,
+  showIslandStats = true,
+}: {
+  entry: FactionBoardEntry;
+  showIslandStats?: boolean;
+}) {
   return (
     <div
       className={styles.name}
@@ -57,20 +63,52 @@ export function FactionLines({ entry }: { entry: FactionBoardEntry }) {
           {entry.power ? compact(entry.power) : "—"}
         </span>
       </small>
-      <span className={styles.islandStats}>
-        <span title="Số đảo phe đang sở hữu">
-          <span className={styles.statLabel}>Đảo chiếm</span>
-          <span className={styles.statValue}>{entry.islands}</span>
-        </span>
-        <span title="Có điểm và đủ ngưỡng claim, không xét đường nối">
-          <span className={styles.statLabel}>Đủ điểm</span>
-          <span className={styles.statValue}>{entry.claimable}</span>
-        </span>
-        <span title="Mọi đảo phe có điểm, gồm cả đảo đang chiếm có điểm">
-          <span className={styles.statLabel}>Đánh</span>
-          <span className={styles.statValue}>{entry.touched}</span>
-        </span>
+      {showIslandStats && <FactionIslandStats entry={entry} />}
+    </div>
+  );
+}
+
+function FactionIslandStats({ entry }: { entry: FactionBoardEntry }) {
+  return (
+    <span
+      className={styles.islandStats}
+      style={{ color: factionTextColor(entry.labelColor) }}
+    >
+      <span title="Số đảo phe đang sở hữu">
+        <span className={styles.statLabel}>Đảo chiếm</span>
+        <span className={styles.statValue}>{entry.islands}</span>
       </span>
+      <span title="Có điểm và đủ ngưỡng claim, không xét đường nối">
+        <span className={styles.statLabel}>Đủ điểm</span>
+        <span className={styles.statValue}>{entry.claimable}</span>
+      </span>
+      <span title="Mọi đảo phe có điểm, gồm cả đảo đang chiếm có điểm">
+        <span className={styles.statLabel}>Đánh</span>
+        <span className={styles.statValue}>{entry.touched}</span>
+      </span>
+    </span>
+  );
+}
+
+// Card hẹp đưa ba thống kê xuống hàng riêng để chừa chỗ cho tên và điểm.
+export function ResponsiveFactionSummary({
+  entry,
+  rank,
+}: {
+  entry: FactionBoardEntry;
+  rank: number;
+}) {
+  return (
+    <div className={styles.responsive}>
+      <div className={styles.cardSummary}>
+        <span className={styles.rank} title="Hạng theo điểm phe">
+          {rank}
+        </span>
+        <FactionFlag entry={entry} />
+        <FactionLines entry={entry} showIslandStats={false} />
+        <ScoreCol entry={entry} />
+        <FactionIslandStats entry={entry} />
+      </div>
     </div>
   );
 }
