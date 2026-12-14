@@ -1,4 +1,10 @@
-import { useMemo, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useMemo,
+  useState,
+  type CSSProperties,
+} from "react";
 import { ChevronRight } from "lucide-react";
 import { factionFlagUrl } from "../../../../data/factionFlags";
 import { compact } from "../../../../utils/format";
@@ -12,7 +18,6 @@ import { usePanel } from "../../../../stores/panel";
 import { ResponsiveFactionSummary } from "../../../shared/faction/FactionSummary";
 import { InfoHint } from "../../../shared/InfoHint";
 import { FactionIslandDetails } from "../../BaseDetails/FactionIslandDetails";
-import { useSelection } from "../../../../stores/selection";
 import { GuildList } from "./GuildAccordion";
 import styles from "./FactionBoard.module.css";
 import background from "../../../shared/faction/FactionBackground.module.css";
@@ -94,7 +99,7 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
 }
 
 // Open do store điều khiển: chỉ mở một phe tại một thời điểm.
-// Guild và thống kê đảo dùng chung faction đang mở.
+// Mở phe căn camera về base; đóng phe trả canvas về toàn cảnh.
 function FactionItem({
   entry,
   rank,
@@ -106,13 +111,26 @@ function FactionItem({
   leading: boolean;
   open: boolean;
 }) {
-  const baseDetailOpen = useSelection(
-    (state) => state.selected?.startsWith("base-") ?? false
-  );
+  const row = useRef<HTMLDetailsElement>(null);
+  const focus = usePanel((state) => state.factionFocus);
   const tab = usePanel((state) => state.factionTabs[entry.id] ?? "guild");
   const setTab = usePanel((state) => state.setFactionTab);
+  useEffect(() => {
+    if (!open || focus?.factionId !== entry.id) return;
+    const element = row.current;
+    if (!element) return;
+    // Desktop cuộn trong BXH; mobile đưa dòng phe vừa chọn vào vùng nhìn thấy.
+    const rect = element.getBoundingClientRect();
+    if (rect.top < 0 || rect.top > window.innerHeight - 120) {
+      element.scrollIntoView({ block: "start", behavior: "smooth" });
+    } else {
+      const scroller = element.closest("aside")?.firstElementChild;
+      if (scroller && rect.top < scroller.getBoundingClientRect().top)
+        scroller.scrollTop += rect.top - scroller.getBoundingClientRect().top;
+    }
+  }, [open, focus, entry.id]);
   return (
-    <details className={shared.item} open={open}>
+    <details ref={row} className={shared.item} open={open}>
       <summary
         className={`${shared.summary} ${shared.tintedSummary} ${background.row}`}
         // Highlight phe dẫn đầu nhiên liệu (data cũ thiếu fuel → fallback Điểm
@@ -157,7 +175,7 @@ function FactionItem({
           <div hidden={tab !== "stats"}>
             <FactionIslandDetails
               factionId={entry.id}
-              active={tab === "stats" && !baseDetailOpen}
+              active={tab === "stats"}
             />
           </div>
         </div>

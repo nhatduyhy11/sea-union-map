@@ -16,7 +16,9 @@ export type FactionTab = "guild" | "stats";
 
 interface PanelState {
   factionTabs: Record<string, FactionTab>;
+  factionFocus: { factionId: string | null } | null;
   setFactionTab: (id: string, tab: FactionTab) => void;
+  requestFactionFocus: (factionId: string | null) => void;
   board: RankingBoard;
   query: string;
   // Tab Cá nhân: mở một player và lọc canvas, hoặc chọn nhiều thuần đọc. Default bật.
@@ -40,8 +42,10 @@ interface PanelState {
 
 export const usePanel = create<PanelState>()((set) => ({
   factionTabs: {},
+  factionFocus: null,
   setFactionTab: (id, tab) =>
     set((state) => ({ factionTabs: { ...state.factionTabs, [id]: tab } })),
+  requestFactionFocus: (factionId) => set({ factionFocus: { factionId } }),
   board: "faction",
   query: "",
   filterMode: true,

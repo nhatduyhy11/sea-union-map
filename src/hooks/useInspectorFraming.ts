@@ -2,6 +2,8 @@ import { useLayoutEffect, type RefObject } from "react";
 import { useReactFlow, useStore, type Edge } from "@xyflow/react";
 import { iconBoxSize } from "../domain/buildMapNodes";
 import { currentMapData } from "../stores/dataset";
+import { usePanel } from "../stores/panel";
+import { FIT_VIEW_OPTIONS } from "./useFitMap";
 import { useSelection } from "../stores/selection";
 import type { AppNode } from "../types";
 
@@ -13,7 +15,29 @@ export function useInspectorFraming(
   const openRequest = useSelection((state) => state.openRequest);
   const width = useStore((state) => state.width);
   const height = useStore((state) => state.height);
-  const { setViewport } = useReactFlow<AppNode, Edge>();
+  const { setViewport, setCenter, fitView } = useReactFlow<AppNode, Edge>();
+
+  const factionFocus = usePanel((state) => state.factionFocus);
+  useLayoutEffect(() => {
+    if (!factionFocus) return;
+    const frame = requestAnimationFrame(() => {
+      const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
+        .matches
+        ? 0
+        : 300;
+      if (factionFocus.factionId === null) {
+        void fitView({ ...FIT_VIEW_OPTIONS, duration });
+        return;
+      }
+      const base = currentMapData().ownedIslands.find(
+        (node) =>
+          node.base && (node.owner ?? node.id) === factionFocus.factionId
+      );
+      if (base)
+        void setCenter(base.position.x, base.position.y, { zoom: 1, duration });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [factionFocus, fitView, setCenter]);
 
   useLayoutEffect(() => {
     if (!selected || !width || !height) return;

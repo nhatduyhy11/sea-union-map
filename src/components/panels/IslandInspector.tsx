@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState, type Ref } from "react";
 import { X } from "lucide-react";
 import { closeIsland } from "../../stores/commands";
 import { useSelection } from "../../stores/selection";
-import { BaseDetails } from "./BaseDetails";
 import { NodeDetails } from "./NodeDetails";
 import { useNodeDetails } from "./useNodeDetails";
 import styles from "./IslandInspector.module.css";
@@ -146,21 +145,13 @@ function Inspector({
         {island.base && closeButton}
       </div>
       <div className={styles.body} ref={body}>
-        {island.base ? (
-          <BaseDetails
-            island={island}
-            pinned={pinned}
-            onTogglePin={togglePin}
-          />
-        ) : (
-          <NodeDetails
-            key={island.id}
-            headerAction={closeButton}
-            details={details}
-            pinned={pinned}
-            onTogglePin={togglePin}
-          />
-        )}
+        <NodeDetails
+          key={island.id}
+          headerAction={closeButton}
+          details={details}
+          pinned={pinned}
+          onTogglePin={togglePin}
+        />
       </div>
     </aside>
   );

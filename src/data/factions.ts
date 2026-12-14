@@ -39,8 +39,7 @@ export const factions: Faction[] = [
 ];
 
 // Vòng căn cứ ngược chiều kim đồng hồ trên map: Vịnh → Thần Tự → Thánh Đảo →
-// Long Khư. Legend chân canvas và vòng chuyển căn cứ trong chi tiết căn cứ đi
-// theo thứ tự này.
+// Long Khư. Legend chân canvas đi theo thứ tự này.
 export const factionRing: Faction[] = ["east", "north", "west", "south"].map(
   (id) => factions.find((faction) => faction.id === id)!
 );

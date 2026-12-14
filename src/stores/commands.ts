@@ -4,9 +4,15 @@
 import { useMapView } from "./mapView";
 import { usePanel, type RankingBoard } from "./panel";
 import { useSelection } from "./selection";
+import { factions } from "../data/factions";
 import type { MapFilter } from "../domain/buildMapNodes";
 
 export function openIsland(id: string) {
+  const faction = factions.find((entry) => id === `base-${entry.id}`);
+  if (faction) {
+    expandFaction(faction.id);
+    return;
+  }
   useSelection.getState().open(id);
 }
 
@@ -24,6 +30,7 @@ export function setRankingBoard(board: RankingBoard) {
 // nguyên (state panel, không reset theo view).
 export function resetRankingView() {
   useMapView.getState().resetFilter();
+  useMapView.getState().setBaseHighlight(null);
   const panel = usePanel.getState();
   panel.setOpenGuild(null);
   panel.setSelectedMember(null);
@@ -90,17 +97,26 @@ export function selectGuildMember(guild: string, member: string) {
   }
 }
 
-// Mở/đóng faction row — thuần view (accordion một faction tại một thời điểm,
-// không filter). Ngoại lệ: thao tác làm guild đang mở biến mất khỏi view
-// (đóng faction chứa nó, hoặc mở faction khác) → reset view toàn phần.
-export function toggleFactionView(factionId: string) {
+// Căn cứ và BXH dùng chung vùng chi tiết phe; mở lại cùng phe giữ tab/filter.
+export function expandFaction(factionId: string) {
   const panel = usePanel.getState();
-  if (panel.openGuild !== null) {
+  if (panel.board !== "faction" || panel.openFaction !== factionId) {
     resetRankingView();
-    if (panel.openFaction !== factionId) panel.setOpenFaction(factionId);
-    return;
   }
-  panel.setOpenFaction(panel.openFaction === factionId ? null : factionId);
+  closeIsland();
+  panel.setBoard("faction");
+  panel.setOpenFaction(factionId);
+  panel.requestFactionFocus(factionId);
+}
+
+export function toggleFactionView(factionId: string) {
+  if (usePanel.getState().openFaction === factionId) {
+    closeIsland();
+    resetRankingView();
+    usePanel.getState().requestFactionFocus(null);
+  } else {
+    expandFaction(factionId);
+  }
 }
 
 // Mở/đóng player ở tab Cá nhân (filter mode): cùng một logic filter với

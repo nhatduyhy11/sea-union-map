@@ -7,6 +7,7 @@ import { openIsland } from "../../stores/commands";
 import { useDataset, useMapData } from "../../stores/dataset";
 import { useDebug } from "../../stores/debug";
 import { selectNodeHighlight, useMapView } from "../../stores/mapView";
+import { usePanel } from "../../stores/panel";
 import { useSelection } from "../../stores/selection";
 import type { Edge } from "@xyflow/react";
 import type { AppNode } from "../../types";
@@ -16,7 +17,8 @@ import { useHistoryGraph } from "./useHistoryGraph";
 // selection (chọn/ghim). Component nào cần graph tự subscribe hook này, thay
 // vì App tính rồi truyền xuống.
 export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
-  const selected = useSelection((state) => state.selected);
+  const selectedIsland = useSelection((state) => state.selected);
+  const openFaction = usePanel((state) => state.openFaction);
   const pinned = useSelection((state) => state.pinned);
   const togglePin = useSelection((state) => state.togglePin);
   const showAll = useMapView((state) => state.showAll);
@@ -41,6 +43,13 @@ export function useMapGraph(): { nodes: AppNode[]; edges: Edge[] } {
     players,
     leaderboard,
   } = useMapData();
+
+  const selected =
+    selectedIsland ??
+    ownedIslands.find(
+      (island) => island.base && (island.owner ?? island.id) === openFaction
+    )?.id ??
+    null;
 
   // Đảo còn khóa ở ngày đang xem (lịch mở theo tier) → id → ngày mở.
   const lockedUntil = useMemo(() => {
