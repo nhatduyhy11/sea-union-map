@@ -11,3 +11,29 @@
   font-variant-numeric: tabular-nums;
   color: var(--text-primary, #33424c);
 }
+
+.factionDetail {
+  padding: 0 0 16px;
+  min-width: 0;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-panel, #f8fafa);
+  padding: 8px 0;
+}
+.tabs button {
+  flex: 1;
+  min-height: 44px;
+  padding: 8px;
+  font-size: 11px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted, #8496a1);
+}
+.tabs button[aria-pressed="true"] {
+  color: var(--accent, #0d8a65);
+  border-color: currentColor;
+}

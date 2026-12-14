@@ -12,7 +12,11 @@ export type RankingBoard = "faction" | "player" | "node";
 // để command reset view chạm được từ một nơi: filterMode là state panel sống
 // qua các lần đổi bảng và chỉ áp dụng cho Cá nhân.
 // openGuild/selectedMember/openFaction là accordion tab Phe (reset khi đổi board / collapse).
+export type FactionTab = "guild" | "stats";
+
 interface PanelState {
+  factionTabs: Record<string, FactionTab>;
+  setFactionTab: (id: string, tab: FactionTab) => void;
   board: RankingBoard;
   query: string;
   // Tab Cá nhân: mở một player và lọc canvas, hoặc chọn nhiều thuần đọc. Default bật.
@@ -23,7 +27,7 @@ interface PanelState {
   selectedMember: string | null;
   // Player đang mở (accordion tab Cá nhân, filter mode) — filter canvas.
   openPlayer: string | null;
-  // Faction row đang expand — thuần view, không filter.
+  // Phe đang mở trong BXH, chứa Guild và Thống kê đảo.
   openFaction: string | null;
   setBoard: (board: RankingBoard) => void;
   setQuery: (query: string) => void;
@@ -35,6 +39,9 @@ interface PanelState {
 }
 
 export const usePanel = create<PanelState>()((set) => ({
+  factionTabs: {},
+  setFactionTab: (id, tab) =>
+    set((state) => ({ factionTabs: { ...state.factionTabs, [id]: tab } })),
   board: "faction",
   query: "",
   filterMode: true,

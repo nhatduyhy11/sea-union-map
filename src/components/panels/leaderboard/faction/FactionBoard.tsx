@@ -11,6 +11,8 @@ import { toggleFactionView } from "../../../../stores/commands";
 import { usePanel } from "../../../../stores/panel";
 import { ResponsiveFactionSummary } from "../../../shared/faction/FactionSummary";
 import { InfoHint } from "../../../shared/InfoHint";
+import { FactionIslandDetails } from "../../BaseDetails/FactionIslandDetails";
+import { useSelection } from "../../../../stores/selection";
 import { GuildList } from "./GuildAccordion";
 import styles from "./FactionBoard.module.css";
 import background from "../../../shared/faction/FactionBackground.module.css";
@@ -92,7 +94,7 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
 }
 
 // Open do store điều khiển: chỉ mở một phe tại một thời điểm.
-// Nếu thao tác làm guild đang lọc biến mất khỏi view thì reset view BXH.
+// Guild và thống kê đảo dùng chung faction đang mở.
 function FactionItem({
   entry,
   rank,
@@ -104,6 +106,11 @@ function FactionItem({
   leading: boolean;
   open: boolean;
 }) {
+  const baseDetailOpen = useSelection(
+    (state) => state.selected?.startsWith("base-") ?? false
+  );
+  const tab = usePanel((state) => state.factionTabs[entry.id] ?? "guild");
+  const setTab = usePanel((state) => state.setFactionTab);
   return (
     <details className={shared.item} open={open}>
       <summary
@@ -126,7 +133,35 @@ function FactionItem({
         <ResponsiveFactionSummary entry={entry} rank={rank} />
         <ChevronRight size={13} />
       </summary>
-      <GuildList faction={entry} />
+      {open && (
+        <div className={styles.factionDetail}>
+          <div className={styles.tabs} aria-label="Nội dung phe">
+            <button
+              type="button"
+              aria-pressed={tab === "guild"}
+              onClick={() => setTab(entry.id, "guild")}
+            >
+              Guild ({entry.guilds.length})
+            </button>
+            <button
+              type="button"
+              aria-pressed={tab === "stats"}
+              onClick={() => setTab(entry.id, "stats")}
+            >
+              Thống kê đảo
+            </button>
+          </div>
+          <div hidden={tab !== "guild"}>
+            <GuildList faction={entry} />
+          </div>
+          <div hidden={tab !== "stats"}>
+            <FactionIslandDetails
+              factionId={entry.id}
+              active={tab === "stats" && !baseDetailOpen}
+            />
+          </div>
+        </div>
+      )}
     </details>
   );
 }

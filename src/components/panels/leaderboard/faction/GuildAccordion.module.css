@@ -100,8 +100,8 @@ button.memberRow:hover {
   font-weight: 500;
 }
 
-/* Khối guild tab Phe: khi expand guild cần thấy ~15 member cùng lúc, giữ
-   max-height 225px của shared .allocation là bị cuộn chỉ thấy 6-8 dòng. */
+/* Guild/member cuộn cùng BXH, không tạo vùng vuốt lồng nhau. */
 div.allocationTall {
-  max-height: 440px;
+  max-height: none;
+  overflow: visible;
 }
