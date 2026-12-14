@@ -137,7 +137,7 @@ Contract: **mỗi tab dùng đúng bảng server của tab đó**, chỉ những
 - **Căn đảo khi dùng panel phải:** camera căn vào phần map còn thấy bên trái panel. Nếu chiều cao map nhìn thấy nhỏ hơn `min(240px, chiều cao map)`, cuộn trang để đưa map vào màn trước khi căn đảo; bottom sheet giữ nguyên vị trí cuộn trang.
 - **Chuyển động inspector:** sheet trượt dọc, panel phải trượt ngang; mở/đóng và chuyển chiều cao sheet trong 220ms; giữ nội dung đến hết animation đóng. Với `prefers-reduced-motion: reduce`, bỏ animation/transition của sheet và animation căn camera.
 - **Zoom chi tiết đảo:** Mức tự động 38%; giữ zoom hiện tại nếu gần hơn, giảm khi cần để đảo vừa vùng map không bị panel che. Chỉ pan đủ để đảo và nhãn cách mép vùng nhìn thấy.
-- **Đóng inspector:** nút × hoặc Esc bỏ chọn đảo; không gọi fit view hay reset filter BXH. Esc trong ô tìm kiếm có chữ chỉ xoá query.
+- **Đóng inspector:** nút × hoặc Esc bỏ chọn đảo và khôi phục góc nhìn trước khi mở chi tiết; đổi đảo trong inspector không ghi đè góc gốc. Giữ nguyên filter BXH; lệnh chuyển sang xem phe ưu tiên camera của phe. Esc trong ô tìm kiếm có chữ chỉ xoá query.
 
 ### 2.4. Quy tắc Reset View
 

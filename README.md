@@ -36,11 +36,11 @@ pnpm run build
 - **Tra cứu Cứ điểm / Đảo:**
   - **Hover / Focus:** Hiển thị điểm số hiện tại của 4 phe tại node.
   - **Click node:** Chọn đảo và mở inspector cạnh canvas trên desktop; trong khoảng 1001–1200px BXH nằm dưới map và inspector vẫn cạnh canvas; từ 1000px trở xuống chi tiết dùng bottom sheet; màn ngang cao ≤760px dùng panel trượt từ phải. Tiêu đề và nút đóng luôn hiện; vùng điểm/người chơi cuộn trên nền boss đứng yên, bắt đầu ngang thanh điểm đầu tiên. BXH vẫn hiển thị độc lập.
-  - **Camera chi tiết:** Mở đảo dùng zoom 38%, giữ mức zoom hiện tại nếu gần hơn và chỉ pan đủ để đảo không bị che. Vùng map quá hẹp/thấp có thể giảm zoom để đảo vừa khung.
+  - **Camera chi tiết:** Mở đảo dùng zoom 38%, giữ mức zoom hiện tại nếu gần hơn và chỉ pan đủ để đảo không bị che. Đóng chi tiết trả góc nhìn trước khi mở; chuyển giữa các đảo vẫn giữ góc gốc. Vùng map quá hẹp/thấp có thể giảm zoom để đảo vừa khung.
   - **Ghim đảo:** Nút ghim trên từng đảo cho phép giữ bảng điểm cố định; tùy chọn **Điểm toàn map** bật/tắt toàn bộ bảng điểm đồng loạt.
   - **Màn ngang thấp:** Panel chi tiết chiếm 280–360px bên phải. Khi vùng map còn thấy thấp hơn 240px (hoặc toàn bộ chiều cao map nếu map thấp hơn), mở chi tiết sẽ cuộn map vào màn và căn đảo ở phần bên trái panel.
   - **Bottom sheet:** Vuốt lên tay kéo để mở rộng; vuốt xuống để thu gọn, vuốt tiếp để đóng. Trạng thái mở rộng giữ nguyên khi đổi đảo; nút × có vùng bấm 44×44px. Sheet animate 220ms, tắt chuyển động khi bật giảm chuyển động hệ thống.
-  - **Esc:** Ô tìm kiếm có chữ thì xoá ô; ô trống thì đóng chi tiết đảo, giữ nguyên zoom.
+  - **Esc:** Ô tìm kiếm có chữ thì xoá ô; ô trống thì đóng chi tiết đảo và khôi phục góc nhìn trước khi mở.
   - **Tìm kiếm:** Ô tìm kiếm trên toolbar hỗ trợ nhảy nhanh tới vị trí đảo theo tên hoặc ID (ví dụ: `4`, `1-11`, `Đảo Lều Trại`).
 - **Bảng Xếp Hạng & Bộ lọc (Leaderboard & Filter):**
   - Hệ thống gồm 3 tab chính: **Phe** (drill-down: Phe → Bang hội → Thành viên), **Cá nhân** (BXH điểm toàn server), **Cứ điểm** (xếp hạng đảo theo tổng điểm tranh đoạt).

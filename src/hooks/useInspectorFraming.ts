@@ -10,11 +10,13 @@ import {
   prepareVisibleMap,
   sameViewport,
 } from "./inspectorViewport";
+import { useReturnViewport } from "./useReturnViewport";
 
 export function useInspectorFraming(
   canvas: RefObject<HTMLDivElement | null>,
   panel: RefObject<HTMLElement | null>
 ) {
+  useReturnViewport(canvas);
   const selected = useSelection((state) => state.selected);
   const openRequest = useSelection((state) => state.openRequest);
   const width = useStore((state) => state.width);
