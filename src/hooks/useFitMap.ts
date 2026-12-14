@@ -7,6 +7,7 @@ import {
   useStoreApi,
   type Edge,
 } from "@xyflow/react";
+import { useSelection } from "../stores/selection";
 import type { AppNode } from "../types";
 
 // Single source of truth for how the map frames itself — shared by the
@@ -50,13 +51,9 @@ export function useFitZoom(): number | null {
   return fitZoom;
 }
 
-// Màn hẹp (khớp breakpoint mobile của MapCanvas): canvas vuông, map ngang fit
-// theo bề rộng nên ở mức fit = sàn minZoom map bị translateExtent khóa cứng,
-// kéo không đi đâu. Lần đầu có fitZoom thì mở sẵn ở mức zoom gấp
-// MOBILE_ZOOM_FACTOR quanh tâm map để vào là kéo được ngay; nút fit vẫn về
-// toàn cảnh như cũ. Prop fitView của <ReactFlow> chạy sau effect này và đè
-// mất mức zoom, nên trên mobile hook tự fit và trả false để tắt prop đó.
-const MOBILE_QUERY = "(max-width: 760px)";
+// Màn xếp BXH dưới map mở sẵn mức zoom gấp đôi fit để kéo được ngay.
+// Nút Toàn cảnh vẫn về mức fit; breakpoint đồng bộ với bố cục workspace.
+const MOBILE_QUERY = "(max-width: 1000px)";
 const MOBILE_ZOOM_FACTOR = 2;
 // Trần zoom: 100% trên mobile (đủ đọc nhãn/popup trên màn nhỏ) — zoom 200% ở
 // màn 3x bắt WebKit rasterize world map gấp đôi mỗi chiều, dễ hết bộ nhớ tab.
@@ -68,11 +65,22 @@ export function useInitialFraming(fitZoom: number | null): {
   maxZoom: number;
 } {
   const { fitView, zoomTo } = useReactFlow<AppNode, Edge>();
-  const [mobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches);
+  const [mobile, setMobile] = useState(
+    () => window.matchMedia(MOBILE_QUERY).matches
+  );
+  useEffect(() => {
+    const query = window.matchMedia(MOBILE_QUERY);
+    const update = () => setMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
   const done = useRef(false);
   useEffect(() => {
     if (!mobile || done.current || fitZoom === null) return;
     done.current = true;
+    // Đảo đang mở đã được inspector căn camera theo vùng còn nhìn thấy.
+    if (useSelection.getState().selected !== null) return;
     void fitView(FIT_VIEW_OPTIONS).then(() =>
       zoomTo(fitZoom * MOBILE_ZOOM_FACTOR, { duration: 0 })
     );
