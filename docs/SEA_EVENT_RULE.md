@@ -50,5 +50,5 @@ Ghi lại các quy tắc game về chiếm cứ điểm (claim) do chủ dự á
   gặp owner đang bị cắt khỏi base.
 - UI: màu đảo và tab Cứ điểm (pill phe, "Chưa chiếm", tô màu row) theo owner;
   đường nối tô màu phe khi hai đầu cùng owner
-  ([`src/domain/mapGraph.ts`](../src/domain/mapGraph.ts)). Leaderboard dùng điểm
+  ([`src/domain/buildMapEdges.ts`](../src/domain/buildMapEdges.ts)). Leaderboard dùng điểm
   thô tại [`src/domain/selectors/`](../src/domain/selectors/).

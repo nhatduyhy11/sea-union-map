@@ -97,7 +97,8 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
   );
 }
 
-// Filter mode: open do store điều khiển, bấm summary = filter canvas theo phe.
+// Filter mode: open do store điều khiển, bấm summary chỉ mở/đóng phe.
+// Nếu thao tác làm guild đang lọc biến mất khỏi view thì reset view BXH.
 // Free mode: <details> uncontrolled, mở/đóng tự do.
 function FactionItem({
   entry,

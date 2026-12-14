@@ -28,46 +28,51 @@ pnpm run build
 
 ## 2. Tương tác trên Giao diện
 
-* **Điều hướng bản đồ (Canvas):**
-  * Kéo giữ chuột trên nền để di chuyển (Pan).
-  * Cuộn chuột hoặc pinch (trackpad) để thu phóng (Zoom).
-  * Nút **Toàn cảnh** trên toolbar để căn chỉnh vừa màn hình (Fit view).
-* **Tra cứu Cứ điểm / Đảo:**
-  * **Hover / Focus:** Hiển thị điểm số hiện tại của 4 phe tại node.
-  * **Click node:** Chọn đảo và mở panel chi tiết bên hông (thông tin boss, ngưỡng chiếm, bảng đóng góp người chơi).
-  * **Ghim đảo:** Nút ghim trên từng đảo cho phép giữ bảng điểm cố định; tùy chọn **Điểm toàn map** bật/tắt toàn bộ bảng điểm đồng loạt.
-  * **Tìm kiếm:** Ô tìm kiếm trên toolbar hỗ trợ nhảy nhanh tới vị trí đảo theo tên hoặc ID (ví dụ: `4`, `1-11`, `Đảo Lều Trại`).
-* **Bảng Xếp Hạng & Bộ lọc (Leaderboard & Filter):**
-  * Hệ thống gồm 3 tab chính: **Phe** (drill-down: Phe → Bang hội → Thành viên), **Cá nhân** (BXH điểm toàn server), **Cứ điểm** (xếp hạng đảo theo tổng điểm tranh đoạt).
-  * **Cơ chế Filter mode:** Click vào một Bang hội hoặc Thành viên trên BXH sẽ tự động lọc và làm nổi bật (highlight) toàn bộ các đảo mà thực thể đó có đóng góp trên canvas.
-  * Chi tiết đặc tả hành vi và cơ chế lọc được quy định tại [`docs/LEADERBOARD_SPECS.md`](docs/LEADERBOARD_SPECS.md).
-* **Nhãn & Trạng thái:** Thanh chú giải (Legend) ở chân màn hình thể hiện màu sắc đại diện cho 4 phe và trạng thái trung lập.
-* **Cụm server & Lịch sử theo ngày:**
-  * **Server switcher** cạnh tiêu đề "Tranh bá Tứ Hải" (`[517]`, `[590]`…): danh sách cụm tự lấy từ các snapshot đã có, không có nút tạo mới. Đổi cụm sẽ reset view BXH (filter canvas + accordion).
-  * **Thanh "Lịch sử"** 7 ngày event dưới legend: ngày hiện tại = live, ngày đã qua = snapshot cuối ngày, ngày chưa tới bị disable; ngày thiếu snapshot hiện flat, click báo toast lỗi.
-  * Chi tiết nguồn data và rule quy ngày tại [`docs/sea/SEA_LIVE_DATA.md`](docs/sea/SEA_LIVE_DATA.md) (mục "Snapshot lịch sử theo ngày × cụm").
+- **Điều hướng bản đồ (Canvas):**
+  - Kéo giữ chuột trên nền để di chuyển (Pan).
+  - Cuộn chuột hoặc pinch (trackpad) để thu phóng (Zoom).
+  - Nút **Toàn cảnh** trên toolbar để căn chỉnh vừa màn hình (Fit view).
+- **Tra cứu Cứ điểm / Đảo:**
+  - **Hover / Focus:** Hiển thị điểm số hiện tại của 4 phe tại node.
+  - **Click node:** Chọn đảo và mở inspector cạnh canvas trên desktop; từ 1000px trở xuống dùng bottom sheet và BXH nằm dưới map. Tiêu đề và nút đóng luôn hiện; vùng điểm/người chơi cuộn trên nền boss đứng yên, bắt đầu ngang thanh điểm đầu tiên. BXH vẫn hiển thị độc lập.
+  - **Ghim đảo:** Nút ghim trên từng đảo cho phép giữ bảng điểm cố định; tùy chọn **Điểm toàn map** bật/tắt toàn bộ bảng điểm đồng loạt.
+  - **Bottom sheet:** Vuốt lên tay kéo để mở rộng; vuốt xuống để thu gọn, vuốt tiếp để đóng. Trạng thái mở rộng giữ nguyên khi đổi đảo; nút × có vùng bấm 44×44px. Sheet animate 220ms, tắt chuyển động khi bật giảm chuyển động hệ thống.
+  - **Esc:** Ô tìm kiếm có chữ thì xoá ô; ô trống thì đóng chi tiết đảo, giữ nguyên zoom.
+  - **Tìm kiếm:** Ô tìm kiếm trên toolbar hỗ trợ nhảy nhanh tới vị trí đảo theo tên hoặc ID (ví dụ: `4`, `1-11`, `Đảo Lều Trại`).
+- **Bảng Xếp Hạng & Bộ lọc (Leaderboard & Filter):**
+  - Hệ thống gồm 3 tab chính: **Phe** (drill-down: Phe → Bang hội → Thành viên), **Cá nhân** (BXH điểm toàn server), **Cứ điểm** (xếp hạng đảo theo tổng điểm tranh đoạt).
+  - **Chọn nhiều:** Mặc định tắt (`filterMode` bật): mở guild/player sẽ lọc canvas theo đóng góp. Bật để mở nhiều dòng và xem tự do; bộ lọc guild/player được gỡ.
+  - **Cứ điểm:** Bấm dòng đảo để mở inspector; lọc danh sách theo phe, trạng thái, boss hoặc điểm tăng trong ngày. Khi `filterMode` bật, kết quả lọc cũng highlight canvas.
+  - Chi tiết đặc tả hành vi và cơ chế lọc được quy định tại [`docs/LEADERBOARD_SPECS.md`](docs/LEADERBOARD_SPECS.md).
+- **Nhãn & Trạng thái:** Thanh chú giải (Legend) ở chân màn hình thể hiện màu sắc đại diện cho 4 phe và trạng thái trung lập.
+- **Cụm server & Lịch sử theo ngày:**
+  - **Server switcher** cạnh tiêu đề "Tranh bá Tứ Hải" (`[517]`, `[590]`…): danh sách cụm tự lấy từ các snapshot đã có, không có nút tạo mới. Đổi cụm sẽ reset view BXH (filter canvas + accordion).
+  - **Thanh "Lịch sử"** 7 ngày event dưới legend: ngày hiện tại = live, ngày đã qua = snapshot cuối ngày, ngày chưa tới bị disable; ngày thiếu snapshot hiện flat, click báo toast lỗi.
+  - Chi tiết nguồn data và rule quy ngày tại [`docs/sea/SEA_LIVE_DATA.md`](docs/sea/SEA_LIVE_DATA.md) (mục "Snapshot lịch sử theo ngày × cụm").
 
 ---
 
 ## 3. Bản đồ & Dữ liệu Hiển thị
 
 ### Bố cục 89 Node
-* Bản đồ bao gồm 89 node:
-  * 24 đảo tầng 1 (vành ngoài).
-  * 52 đảo tầng 2.
-  * 9 cứ điểm chiến lược trên trục giữa: `3-7`, `3-5`, `3-3`, `3-1`, `4` (cứ điểm trung tâm - tâm toạ độ), `3-2`, `3-4`, `3-6`, `3-8`.
-  * 4 cứ điểm căn cứ (Base): `base-north`, `base-east`, `base-south`, `base-west`.
-* Toàn bộ vị trí toạ độ và 118 đường nối (routes) được định nghĩa chuẩn xác trong [`src/data/map-layout.ts`](src/data/map-layout.ts).
+
+- Bản đồ bao gồm 89 node:
+  - 24 đảo tầng 1 (vành ngoài).
+  - 52 đảo tầng 2.
+  - 9 cứ điểm chiến lược trên trục giữa: `3-7`, `3-5`, `3-3`, `3-1`, `4` (cứ điểm trung tâm - tâm toạ độ), `3-2`, `3-4`, `3-6`, `3-8`.
+  - 4 cứ điểm căn cứ (Base): `base-north`, `base-east`, `base-south`, `base-west`.
+- Toàn bộ vị trí toạ độ và 118 đường nối (routes) được định nghĩa chuẩn xác trong [`src/data/map-layout.ts`](src/data/map-layout.ts).
 
 ### Nguồn nạp dữ liệu (Data Source)
-* **Live Data (Mặc định):** Dữ liệu được crawl từ server game và bake vào [`src/data/sea-live.json`](src/data/sea-live.json).
-  * Adapter [`src/data/sea-live/join.ts`](src/data/sea-live/join.ts) (`buildLiveData(dump)`, hàm thuần) thực hiện ánh xạ ID từ game sang ID bố cục layout canvas, nạp thông tin phe sở hữu (`owner`), điểm đóng góp từng cứ điểm (`contributions`) và bảng xếp hạng.
-  * [`src/domain/mapData.ts`](src/domain/mapData.ts) (`buildMapData(dump)`) derive model UI từ một dump; store [`src/stores/dataset.ts`](src/stores/dataset.ts) giữ bộ đang xem (cụm × ngày), component đọc qua `useMapData()`.
-  * Khi chạy dev (`pnpm run dev`), nếu tồn tại file `public/sea-live-dev.json` (sinh ra từ crawler, gitignored), ứng dụng sẽ ưu tiên nạp file này để xem trước ngay mà không cần build lại.
-  * Chi tiết về cơ chế nạp dev vs build xem [`docs/sea/SEA_LIVE_DATA.md`](docs/sea/SEA_LIVE_DATA.md).
-* **Snapshot lịch sử:** `src/data/snapshots/<YYMMDD>/<server>.json`, nạp lazy qua [`src/data/snapshots.ts`](src/data/snapshots.ts) — xem [`docs/sea/SEA_LIVE_DATA.md`](docs/sea/SEA_LIVE_DATA.md).
-* **Sở hữu node:**
-  * Owner từng node lấy từ server (dump `owner`), server đã áp quy tắc ngưỡng và cắt đường tại [`docs/SEA_EVENT_RULE.md`](docs/SEA_EVENT_RULE.md); FE không tự tính đường nối.
+
+- **Live Data (Mặc định):** Dữ liệu được crawl từ server game và bake vào [`src/data/sea-live.json`](src/data/sea-live.json).
+  - Adapter [`src/data/sea-live/join.ts`](src/data/sea-live/join.ts) (`buildLiveData(dump)`, hàm thuần) thực hiện ánh xạ ID từ game sang ID bố cục layout canvas, nạp thông tin phe sở hữu (`owner`), điểm đóng góp từng cứ điểm (`contributions`) và bảng xếp hạng.
+  - [`src/domain/mapData.ts`](src/domain/mapData.ts) (`buildMapData(dump)`) derive model UI từ một dump; store [`src/stores/dataset.ts`](src/stores/dataset.ts) giữ bộ đang xem (cụm × ngày), component đọc qua `useMapData()`.
+  - Khi chạy dev (`pnpm run dev`), nếu tồn tại file `public/sea-live-dev.json` (sinh ra từ crawler, gitignored), ứng dụng sẽ ưu tiên nạp file này để xem trước ngay mà không cần build lại.
+  - Chi tiết về cơ chế nạp dev vs build xem [`docs/sea/SEA_LIVE_DATA.md`](docs/sea/SEA_LIVE_DATA.md).
+- **Snapshot lịch sử:** `src/data/snapshots/<YYMMDD>/<server>.json`, nạp lazy qua [`src/data/snapshots.ts`](src/data/snapshots.ts) — xem [`docs/sea/SEA_LIVE_DATA.md`](docs/sea/SEA_LIVE_DATA.md).
+- **Sở hữu node:**
+  - Owner từng node lấy từ server (dump `owner`), server đã áp quy tắc ngưỡng và cắt đường tại [`docs/SEA_EVENT_RULE.md`](docs/SEA_EVENT_RULE.md); FE không tự tính đường nối.
 
 ---
 
@@ -76,22 +81,23 @@ pnpm run build
 ```
 src/
 ├── components/          # Các React component giao diện
-│   ├── layout/          # Header ứng dụng, thanh điều hướng (AppHeader, NavigationRail)
+│   ├── layout/          # Header và footer ứng dụng (AppHeader, AppFooter)
 │   ├── map/             # Canvas React Flow, custom IslandNode, RouteEdge, toolbar, footer
-│   ├── panels/          # Panel bên hông (Sidebar, NodeDetails, Leaderboard tabs)
+│   ├── panels/          # BXH độc lập (Sidebar, Leaderboard) và inspector đảo/căn cứ
 │   └── shared/          # UI components tái sử dụng (PlayerIdentity, Watermark, ToastHost...)
 ├── stores/              # Quản lý trạng thái ứng dụng bằng Zustand
 │   ├── dataset.ts       # Bộ data đang xem (cụm × ngày): live/snapshot, selectServer/selectDay, useMapData()
 │   ├── toast.ts         # Toast thông báo ngắn (showToast), hiển thị qua ToastHost
 │   ├── mapView.ts       # State bộ lọc (guild/player), chế độ hiển thị điểm toàn map
-│   ├── panel.ts         # State tab panel, sub-tab BXH, filterMode, accordion expansion
+│   ├── panel.ts         # State bảng BXH, query tìm đảo, filterMode, accordion expansion
 │   ├── selection.ts     # State chọn đảo, ghim đảo
 │   ├── debug.ts         # Tùy chọn hỗ trợ debug canvas lúc dev
 │   └── commands.ts      # Action handler điều phối nhiều store (openIsland, setFilterMode...)
 ├── hooks/               # Custom React hooks (useFitMap, useFocusIsland, v.v.)
 ├── domain/              # Logic nghiệp vụ thuần TypeScript (không phụ thuộc React)
 │   ├── mapData.ts       # buildMapData(dump): derive model UI (scores, BXH, index filter) từ một dump
-│   ├── mapGraph.ts      # Adapter chuyển đổi layout & owner sang Node/Edge của React Flow
+│   ├── buildMapNodes.ts # Dựng node React Flow và trạng thái highlight
+│   ├── buildMapEdges.ts # Dựng edge React Flow theo owner và bộ lọc
 │   └── selectors/       # Các hàm truy vấn, tính điểm, sắp xếp BXH và tìm kiếm
 ├── data/                # Dữ liệu tĩnh & adapter nạp data
 │   ├── map-layout.ts    # Toạ độ 89 đảo và danh sách đường nối

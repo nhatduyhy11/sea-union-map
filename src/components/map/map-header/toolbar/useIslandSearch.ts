@@ -47,7 +47,7 @@ export function useIslandSearch() {
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Escape") {
       // Ô có chữ: Esc chỉ xoá ô. Ô trống: để Esc đi tiếp xuống lệnh bỏ chọn
-      // đảo + zoom ra.
+      // đảo và đóng chi tiết, giữ nguyên zoom.
       if (query) {
         markEscHandled(event.nativeEvent);
         changeQuery("");

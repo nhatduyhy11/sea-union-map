@@ -3,7 +3,7 @@ import type { Contribution, Faction, Island } from "../../../types";
 import { attackersForNode, scoresForNode } from "../nodeScores";
 
 // Node board ("Cứ điểm"): non-base islands in display-id order (1-1, 1-2 …
-// 2-x, trung tâm); NodeBoard tự sort theo điểm khi bật checkbox.
+// 2-x, trung tâm); NodeBoard cho xoay vòng sort điểm giảm/tăng dần hoặc theo id.
 export function buildNodeBoard(
   islands: Island[],
   contributions: Contribution[],

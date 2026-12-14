@@ -6,9 +6,7 @@ import { NodeBoard } from "./node/NodeBoard";
 import { PlayerBoard } from "./player/PlayerBoard";
 import styles from "./Leaderboard.module.css";
 
-// Web BXH (game chỉ có 2 tab): 3 tab với thứ tự UI
-// Phe → Cá nhân → Cứ điểm (game để Cứ điểm trước — owner muốn Phe lên đầu vì
-// là aggregate chính).
+// Ba bảng xếp hạng theo thứ tự UI: Phe → Cá nhân → Cứ điểm.
 export function Leaderboard() {
   const board = usePanel((state) => state.board);
   const filterMode = usePanel((state) => state.filterMode);
