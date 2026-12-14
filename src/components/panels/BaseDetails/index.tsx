@@ -1,19 +1,15 @@
 import { useMemo, type CSSProperties } from "react";
 import { Pin } from "lucide-react";
 import { factionFlagUrl } from "../../../data/factionFlags";
-import { factionIslandStats, rankFactions } from "../../../domain/selectors";
+import { rankFactions } from "../../../domain/selectors";
 import { useMapData } from "../../../stores/dataset";
-import { useFocusIsland } from "../../../hooks/useFocusIsland";
 import { ResponsiveFactionSummary } from "../../shared/faction/FactionSummary";
 import detail from "../NodeDetails/NodeDetails.module.css";
 import styles from "./BaseDetails.module.css";
 import background from "../../shared/faction/FactionBackground.module.css";
 import { InfoHint } from "../../shared/InfoHint";
 import { BaseCarousel } from "./components/BaseCarousel";
-import { FactionStatsTable } from "./components/FactionStatsTable";
-import { NodeFilterChips } from "./components/NodeFilterChips";
-import { ScoreDotPlot } from "./components/Plot/ScoreDotPlot";
-import { useBaseFilter } from "./useBaseFilter";
+import { FactionIslandDetails } from "./FactionIslandDetails";
 import type { Island } from "../../../types";
 
 export interface BaseDetailsProps {
@@ -25,7 +21,7 @@ export interface BaseDetailsProps {
 // Chi tiết căn cứ = thống kê phe sở hữu căn cứ: tóm tắt như BXH Phe + điểm
 // phe dồn vào từng tập đảo (chiếm / mất / chưa đủ điểm).
 export function BaseDetails({ island, pinned, onTogglePin }: BaseDetailsProps) {
-  const { factionBoard, islandStatsByFaction } = useMapData();
+  const { factionBoard } = useMapData();
   const factionId = island.owner ?? island.id;
   const flag = factionFlagUrl(factionId);
   const entry = factionBoard.find((faction) => faction.id === factionId);
@@ -33,17 +29,6 @@ export function BaseDetails({ island, pinned, onTogglePin }: BaseDetailsProps) {
     () => rankFactions(factionBoard).get(factionId),
     [factionBoard, factionId]
   );
-  const stats = islandStatsByFaction.get(factionId) ?? NO_STATS;
-  const focusIsland = useFocusIsland();
-  const {
-    activeFilter,
-    setActiveFilter,
-    toggleFilter,
-    threshold,
-    thresholdActive,
-    setThreshold,
-    highlight,
-  } = useBaseFilter(factionId, stats);
   return (
     <div className={detail.detail}>
       <div className={detail.detailTop}>
@@ -84,38 +69,7 @@ export function BaseDetails({ island, pinned, onTogglePin }: BaseDetailsProps) {
             <ResponsiveFactionSummary entry={entry} rank={rank ?? 0} />
           </div>
         )}
-        <NodeFilterChips
-          stats={stats}
-          activeFilter={activeFilter}
-          onToggle={toggleFilter}
-        />
-        <div className={detail.sectionTitle}>
-          Điểm phe trên các đảo<span>tổng / trung bình / trung vị</span>
-        </div>
-        <FactionStatsTable
-          stats={stats}
-          color={entry?.color}
-          activeFilter={activeFilter}
-          onSelect={setActiveFilter}
-          onToggle={toggleFilter}
-        />
-        {stats.enoughIslands.length > 0 && (
-          <>
-            <div className={detail.sectionTitle}>
-              Phân bố điểm đảo đủ điểm<span>mỗi chấm một đảo, trục log</span>
-            </div>
-            <ScoreDotPlot
-              islands={stats.enoughIslands}
-              stats={stats.enough}
-              color={entry?.color || "#5b7a8c"}
-              highlight={highlight}
-              threshold={threshold}
-              thresholdActive={thresholdActive}
-              onThreshold={setThreshold}
-              onSelect={focusIsland}
-            />
-          </>
-        )}
+        <FactionIslandDetails factionId={factionId} active />
         <button
           className={`${detail.pinDetail} ${pinned ? detail.isPinned : ""}`}
           onClick={() => onTogglePin(island.id)}
@@ -127,6 +81,3 @@ export function BaseDetails({ island, pinned, onTogglePin }: BaseDetailsProps) {
     </div>
   );
 }
-
-// Thống kê rỗng cho phe không có trong bộ dữ liệu.
-const NO_STATS = factionIslandStats("", [], new Map(), new Map(), new Map());

@@ -25,11 +25,15 @@ export const NO_THRESHOLD: ScoreThreshold = {
 };
 const THRESHOLD_DEBOUNCE = 400;
 
-// Filter tập đảo của chi tiết căn cứ: filter trạng thái (dòng bảng / pill) và
+// Filter tập đảo của thống kê phe: filter trạng thái (dòng bảng / pill) và
 // ngưỡng điểm, bật cả hai thì lấy giao. Filter đang bật = highlight các đảo đó
-// trên map; rời panel thì gỡ. Filter gắn với phe đã chọn nó: đổi căn cứ thì
+// trên map; rời tab thống kê thì gỡ. Filter gắn với phe đã chọn nó: đổi căn cứ thì
 // coi như chưa lọc ngay từ render đầu, không highlight tập của phe cũ.
-export function useBaseFilter(factionId: string, stats: FactionIslandStats) {
+export function useBaseFilter(
+  factionId: string,
+  stats: FactionIslandStats,
+  enabled = true
+) {
   const [picked, setPicked] = useState<{
     factionId: string;
     filter: FactionNodeFilter | null;
@@ -72,9 +76,10 @@ export function useBaseFilter(factionId: string, stats: FactionIslandStats) {
 
   useEffect(() => {
     const { setBaseHighlight } = useMapView.getState();
+    if (!enabled) return;
     setBaseHighlight(highlight);
     return () => setBaseHighlight(null);
-  }, [highlight]);
+  }, [highlight, enabled]);
   return {
     activeFilter,
     setActiveFilter,
