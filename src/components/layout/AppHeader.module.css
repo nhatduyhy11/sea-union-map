@@ -1,5 +1,6 @@
 .header {
-  height: 78px;
+  height: var(--app-header-height, 78px);
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   padding: 0 27px;
@@ -41,7 +42,6 @@
 
 @media (max-width: 760px) {
   .header {
-    height: 65px;
     padding: 0 16px;
     gap: 15px;
   }
@@ -109,6 +109,29 @@
   }
 
   .themeToggle svg {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) and (max-height: 760px) and (orientation: landscape),
+  (max-height: 600px) and (orientation: landscape) {
+  .header {
+    padding-inline: 13px;
+    gap: 12px;
+  }
+
+  .brand {
+    font-size: 15px;
+    gap: 8px;
+  }
+
+  .brandIcon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .divider,
+  .title {
     display: none;
   }
 }

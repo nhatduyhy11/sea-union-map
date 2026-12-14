@@ -1,7 +1,7 @@
 .mapArea {
   display: flex;
   flex: 1;
-  min-height: 320px;
+  min-height: 0;
   gap: 12px;
 }
 
@@ -45,19 +45,4 @@
   color: var(--map-watermark, rgba(45, 62, 75, 0.1));
   pointer-events: none;
   user-select: none;
-}
-
-@media (max-width: 1000px) {
-  /* .mainContent mobile cao theo nội dung nên flex: 1 không còn chiều cao
-     để chia — canvas tự giữ khung. Vuông: map ngang ~3:2 fit theo bề rộng,
-     cao hơn nữa chỉ thừa nền trống. */
-  .mapArea {
-    display: block;
-    flex: none;
-  }
-
-  .mapCanvas {
-    min-height: 320px;
-    aspect-ratio: 1;
-  }
 }

@@ -15,6 +15,7 @@
   border-radius: 6px;
   padding: 10px 12px;
   color: var(--text-muted, #7b8d98);
+  min-width: 0;
   max-width: 320px;
   flex: 1;
 }
@@ -168,6 +169,10 @@
     flex-wrap: wrap;
   }
 
+  .toolbarRight {
+    gap: 8px;
+  }
+
   .search {
     max-width: none;
   }
@@ -178,5 +183,18 @@
 
   .showAll > svg {
     display: none;
+  }
+}
+
+@media (max-width: 1000px) and (max-height: 760px) and (orientation: landscape),
+  (max-height: 600px) and (orientation: landscape) {
+  .toolbar {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 650px) and (orientation: portrait) {
+  .toolbar {
+    margin-bottom: 10px;
   }
 }

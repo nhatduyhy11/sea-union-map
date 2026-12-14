@@ -1,26 +1,26 @@
 .app {
   display: flex;
   flex-direction: column;
-  /* height xác định (không phải min-height): khung app luôn đúng viewport,
-     BXH expand dài cỡ nào cũng chỉ scroll trong cột phải chứ không đẩy chiều
-     cao app. Màn thấp hơn sàn 560px của workspace thì workspace giữ sàn và
-     page tự cuộn (footer tràn xuống dưới fold). */
+  --app-header-height: 78px;
+  --canvas-min-height: min(180px, 36dvh);
+  /* Desktop giữ khung viewport, BXH cuộn trong cột riêng. */
   height: 100dvh;
 }
 
-/* Cao bằng phần còn lại của viewport sau header + footer (flex: 1); màn thấp
-   thì giữ sàn 560px. Con của nó phải tự scroll — không được bước ra ngoài. */
 .workspace {
   display: flex;
   flex: 1;
-  min-height: 560px;
+  min-height: 0;
 }
 
 .mainContent {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows:
+    max-content minmax(var(--canvas-min-height), 1fr)
+    max-content;
+  min-height: 0;
   padding: 27px 25px 0;
 }
 
@@ -37,24 +37,51 @@
 }
 
 @media (max-width: 1000px) {
-  /* Mobile: sidebar xếp dưới map, cao theo nội dung (không scroll riêng) —
-     khung app phải giãn theo, nếu giữ height cố định thì footer kẹt ở đáy
-     viewport và đè lên BXH. */
+  /* Map và các điều khiển dùng một màn; BXH nối tiếp bên dưới. */
   .app {
     height: auto;
     min-height: 100dvh;
   }
 
   .workspace {
-    min-height: 520px;
+    min-height: 0;
     flex-wrap: wrap;
+    align-content: start;
   }
 
-  /* Cao theo nội dung — height cố định cũ làm legend + thanh Lịch sử tràn
-     xuống đè tab sidebar; chiều cao map do .mapCanvas tự giữ. */
+  /* Khi màn rất thấp/chữ lớn, chiều cao nội dung tối thiểu vẫn được ưu tiên. */
   .mainContent {
     width: 100%;
-    flex-basis: 100%;
+    flex: 0 0 100%;
+    height: calc(100dvh - var(--app-header-height));
+    min-height: min-content;
     padding: 20px 13px 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .app {
+    --app-header-height: 65px;
+  }
+}
+
+@media (max-width: 1000px) and (max-height: 760px) and (orientation: landscape),
+  (max-height: 600px) and (orientation: landscape) {
+  .app {
+    --app-header-height: 56px;
+  }
+
+  .mainContent {
+    padding-top: 8px;
+  }
+}
+
+@media (max-width: 760px) and (max-height: 650px) and (orientation: portrait) {
+  .app {
+    --canvas-min-height: 160px;
+  }
+
+  .mainContent {
+    padding-top: 12px;
   }
 }
