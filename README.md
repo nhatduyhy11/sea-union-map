@@ -44,6 +44,7 @@ pnpm run build
 - **Bảng Xếp Hạng & Bộ lọc (Leaderboard & Filter):**
   - Hệ thống gồm 3 tab chính: **Phe** (drill-down: Phe → Bang hội → Thành viên), **Cá nhân** (BXH điểm toàn server), **Cứ điểm** (xếp hạng đảo theo tổng điểm tranh đoạt).
   - **Chọn nhiều:** Mặc định tắt (`filterMode` bật): mở guild/player sẽ lọc canvas theo đóng góp. Bật để mở nhiều dòng và xem tự do; bộ lọc guild/player được gỡ.
+  - **Preview đảo trong BXH cá nhân:** Hover/focus chỉ highlight và hiện popup, giữ nguyên camera; click mới mở chi tiết đảo.
   - **Cứ điểm:** Bấm dòng đảo để mở inspector; lọc danh sách theo phe, trạng thái, boss hoặc điểm tăng trong ngày. Khi `filterMode` bật, kết quả lọc cũng highlight canvas.
   - Chi tiết đặc tả hành vi và cơ chế lọc được quy định tại [`docs/LEADERBOARD_SPECS.md`](docs/LEADERBOARD_SPECS.md).
 - **Nhãn & Trạng thái:** Thanh chú giải (Legend) ở chân màn hình thể hiện màu sắc đại diện cho 4 phe và trạng thái trung lập.

@@ -1,12 +1,8 @@
 import { useCallback, useEffect, useRef } from "react";
-import { useReactFlow, type Edge } from "@xyflow/react";
 import { currentMapData, useMapData } from "../stores/dataset";
 import { openIsland } from "../stores/commands";
 import { usePanel } from "../stores/panel";
 import { useSelection } from "../stores/selection";
-import type { AppNode } from "../types";
-
-const FOCUS_OPTIONS = { zoom: 1, duration: 500 } as const;
 
 // Mở chi tiết và dọn ô tìm kiếm. Canvas tự căn đảo theo vùng còn nhìn thấy.
 export function useFocusIsland() {
@@ -18,9 +14,8 @@ export function useFocusIsland() {
   }, []);
 }
 
-// Preview từ panel: dời camera + hiện popup, giữ nguyên đảo đang chọn.
+// Preview từ panel: highlight + hiện popup, giữ nguyên camera và đảo đang chọn.
 export function usePreviewIsland() {
-  const { setCenter } = useReactFlow<AppNode, Edge>();
   const data = useMapData();
   const previewed = useRef<string | null>(null);
   const clear = useCallback(() => {
@@ -30,19 +25,12 @@ export function usePreviewIsland() {
     previewed.current = null;
   }, []);
   useEffect(() => clear, [data, clear]);
-  const preview = useCallback(
-    (id: string) => {
-      const island = currentMapData().ownedIslands.find(
-        (node) => node.id === id
-      );
-      if (!island) return;
-      if (previewed.current === id) return;
-      previewed.current = id;
-      useSelection.getState().hover(id, true);
-      if (useSelection.getState().selected === null)
-        setCenter(island.position.x, island.position.y, FOCUS_OPTIONS);
-    },
-    [setCenter]
-  );
+  const preview = useCallback((id: string) => {
+    const island = currentMapData().ownedIslands.find((node) => node.id === id);
+    if (!island) return;
+    if (previewed.current === id) return;
+    previewed.current = id;
+    useSelection.getState().hover(id, true);
+  }, []);
   return { preview, clear };
 }
