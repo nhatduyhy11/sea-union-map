@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { useMapView } from "../../../../stores/mapView";
-import { usePanel } from "../../../../stores/panel";
 import { useBossFilter } from "./useBossFilter";
 import type { NodeStatus } from "../../../shared/nodeStatus";
 import type { CanvasIcon } from "../../../../domain/selectors/canvasIcons";
@@ -54,14 +53,12 @@ function matches(
 }
 
 // State local, rời board là reset. Lọc boss (useBossFilter) là bước cuối,
-// chồng (AND) lên pill phe / trạng thái. Filter mode bật thì kết quả lọc cũng
-// highlight đúng tập đảo đó trên canvas (dim phần còn lại); bỏ lọc / tắt
-// Filter mode / rời board là gỡ highlight.
+// chồng (AND) lên pill phe / trạng thái. Kết quả lọc cũng highlight đúng tập
+// đảo đó trên canvas (dim phần còn lại); bỏ lọc / rời board là gỡ highlight.
 export function useNodeBoardFilter(
   nodes: NodeBoardEntry[],
   canvasIconByNode: ReadonlyMap<string, CanvasIcon>
 ) {
-  const filterMode = usePanel((state) => state.filterMode);
   const [filter, setFilter] = useState<NodeBoardFilter | null>(null);
   const [sort, setSort] = useState<ScoreSort>("none");
   const [todayOnly, setTodayOnly] = useState(false);
@@ -84,11 +81,8 @@ export function useNodeBoardFilter(
   const { filtered, ...boss } = useBossFilter(nodes, byDay);
   const active = filter !== null || boss.active || todayOnly;
   const highlight = useMemo(
-    () =>
-      active && filterMode
-        ? new Set(filtered.map((entry) => entry.island.id))
-        : null,
-    [active, filterMode, filtered]
+    () => (active ? new Set(filtered.map((entry) => entry.island.id)) : null),
+    [active, filtered]
   );
   useEffect(() => {
     const { setRankingHighlight } = useMapView.getState();

@@ -54,7 +54,7 @@ export function resetAll() {
   resetRankingView();
 }
 
-// Bật/tắt Filter mode: tắt = BXH thuần đọc, canvas reset về all.
+// Tab Cá nhân: tắt filter mode = chọn nhiều thuần đọc, canvas reset về all.
 export function setFilterMode(on: boolean) {
   usePanel.getState().setFilterMode(on);
   if (!on) resetRankingView();

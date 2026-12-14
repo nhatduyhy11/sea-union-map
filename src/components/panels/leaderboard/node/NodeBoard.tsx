@@ -21,7 +21,7 @@ const SORT_UI: Record<ScoreSort, { Icon: LucideIcon; suffix: string }> = {
 
 // Tab Cứ điểm: mặc định theo id đảo (1-1, 1-2 …), lọc theo phe / trạng thái
 // rồi theo boss (nút đầu thanh sort), sort theo tổng Điểm ST; tiêu đề đếm số cứ điểm đang hiển thị. Lọc list
-// luôn chạy; Filter mode bật thì pill lọc cũng highlight canvas.
+// cũng highlight đúng tập đảo đã lọc trên canvas.
 export function NodeBoard({
   nodes,
   factions,

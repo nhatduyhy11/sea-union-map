@@ -10,12 +10,12 @@ export type RankingBoard = "faction" | "player" | "node";
 //
 // filterMode + expansion state của BXH cũng nằm đây (không local component)
 // để command reset view chạm được từ một nơi: filterMode là state panel sống
-// qua các lần đổi bảng; openGuild/selectedMember/openFaction là accordion
-// filter-mode của BXH (reset khi đổi board / collapse).
+// qua các lần đổi bảng và chỉ áp dụng cho Cá nhân.
+// openGuild/selectedMember/openFaction là accordion của BXH (reset khi đổi board / collapse).
 interface PanelState {
   board: RankingBoard;
   query: string;
-  // BXH có side-effect lên canvas (mở row = lọc) hay thuần đọc. Default bật.
+  // Tab Cá nhân: mở một player và lọc canvas, hoặc chọn nhiều thuần đọc. Default bật.
   filterMode: boolean;
   // Guild đang mở (accordion tab Phe, filter mode) — chính là filter canvas.
   openGuild: string | null;

@@ -16,17 +16,19 @@ export function Leaderboard() {
     <div className={`${styles.detail} ${styles.ranking}`}>
       <div className={styles.rankingHead}>
         <span className={styles.eyebrow}>TOÀN CHIẾN TRƯỜNG</span>
-        <label
-          className={styles.filterMode}
-          title="Bật để mở nhiều dòng cùng lúc. Tắt để mở một dòng và lọc bản đồ theo dòng đó."
-        >
-          <input
-            type="checkbox"
-            checked={!filterMode}
-            onChange={(event) => setFilterMode(!event.target.checked)}
-          />
-          Chọn nhiều
-        </label>
+        {board === "player" && (
+          <label
+            className={styles.filterMode}
+            title="Bật để mở nhiều dòng cùng lúc. Tắt để mở một dòng và lọc bản đồ theo dòng đó."
+          >
+            <input
+              type="checkbox"
+              checked={!filterMode}
+              onChange={(event) => setFilterMode(!event.target.checked)}
+            />
+            Chọn nhiều
+          </label>
+        )}
       </div>
       <div className={styles.boardTabs}>
         <button
