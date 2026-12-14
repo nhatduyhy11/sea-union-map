@@ -36,16 +36,7 @@ export function NodeDetails({
   const bossId = island.monsterId;
   const bossImage = bossId ? bossImageUrl(bossId) : undefined;
   return (
-    <div
-      className={`${styles.detail} ${styles.nodeDetail} ${bossImage ? styles.hasBoss : ""}`}
-      style={
-        bossImage
-          ? ({
-              "--boss-bg": `url(${bossImage})`,
-            } as CSSProperties)
-          : undefined
-      }
-    >
+    <div className={`${styles.detail} ${styles.nodeDetail}`}>
       <div className={styles.titleRow}>
         <span
           className={styles.idTag}
@@ -80,23 +71,32 @@ export function NodeDetails({
         </h2>
         {headerAction}
       </div>
-      <div className={styles.factionScores}>
-        <FactionScoreBars
-          scores={scores}
-          total={total}
-          previousScores={details.previousScores}
-          selectedFaction={selectedFaction}
-          onFactionClick={(id) =>
-            setSelectedFaction((current) => (current === id ? null : id))
-          }
+      <div
+        className={`${styles.content} ${bossImage ? styles.hasBoss : ""}`}
+        style={
+          bossImage
+            ? ({ "--boss-bg": `url(${bossImage})` } as CSSProperties)
+            : undefined
+        }
+      >
+        <div className={styles.factionScores}>
+          <FactionScoreBars
+            scores={scores}
+            total={total}
+            previousScores={details.previousScores}
+            selectedFaction={selectedFaction}
+            onFactionClick={(id) =>
+              setSelectedFaction((current) => (current === id ? null : id))
+            }
+          />
+        </div>
+        <PlayerTable
+          attackers={attackers}
+          faction={selectedFaction}
+          total={visibleTotal}
+          attackersTruncated={attackersTruncated}
         />
       </div>
-      <PlayerTable
-        attackers={attackers}
-        faction={selectedFaction}
-        total={visibleTotal}
-        attackersTruncated={attackersTruncated}
-      />
     </div>
   );
 }

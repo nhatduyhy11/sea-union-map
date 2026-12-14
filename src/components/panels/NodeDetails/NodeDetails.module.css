@@ -4,10 +4,9 @@
   flex: 1;
 }
 
-/* Ảnh boss phủ cả vùng chi tiết: rõ ở phần đầu, voan màu nền panel dày dần
-   xuống bảng điểm/người chơi để chữ vẫn đọc được. */
-.detail.hasBoss {
-  min-height: 100%;
+/* Nền boss bắt đầu ngang thanh điểm đầu tiên, đứng yên trong khung cuộn nội dung.
+   Voan màu nền dày dần xuống bảng người chơi để chữ vẫn đọc được. */
+.content.hasBoss {
   background:
     linear-gradient(
       to bottom,
@@ -30,7 +29,7 @@
         )
         420px
     ),
-    var(--boss-bg) right -40px top 20px / 115% auto no-repeat;
+    var(--boss-bg) right -40px top 16px / 115% auto no-repeat;
 }
 
 .detailTop {
@@ -51,11 +50,28 @@
 }
 
 .detail.nodeDetail {
-  padding-top: 12px;
+  --detail-inset: 23px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px var(--detail-inset) 20px;
 }
 
 .titleRow {
   display: flex;
+  flex-shrink: 0;
+  padding: 12px var(--detail-inset) 0;
   align-items: center;
   gap: 8px;
 }
@@ -114,7 +130,7 @@
 }
 
 .factionScores {
-  margin: 12px 0;
+  margin: 0 0 12px;
 }
 
 .hasBoss .factionScores {
@@ -162,12 +178,20 @@
 }
 
 @media (min-width: 1600px) {
+  .detail.nodeDetail {
+    --detail-inset: 28px;
+  }
+
   .detail {
     padding: 26px 28px;
   }
 }
 
 @media (max-width: 1100px) {
+  .detail.nodeDetail {
+    --detail-inset: 18px;
+  }
+
   .detail {
     padding: 20px 18px;
   }
