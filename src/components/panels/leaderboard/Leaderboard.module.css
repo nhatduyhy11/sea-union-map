@@ -73,11 +73,7 @@
   }
 }
 
-@media (max-width: 760px) {
-  .detail {
-    max-height: 620px;
-  }
-
+@media (max-width: 1000px) {
   .ranking h2 {
     margin-top: 12px;
   }
