@@ -36,6 +36,14 @@
   opacity: 0.1;
 }
 
+/* Inspector phủ map trên màn hẹp: điểm đảo đang chọn đã hiện trong bảng,
+   nên ẩn popup kể cả khi ghim hoặc bật Điểm toàn map. */
+@media (max-width: 1000px) {
+  .island.active > [data-node-stats] {
+    display: none;
+  }
+}
+
 /* Lớp lót đặc màu nền canvas, cùng hình ô kim cương với icon (MarkerGlyph
    .islandIcon): icon mờ (trung lập / khóa / dim) vẫn che route thay vì để
    nét nối lộ xuyên qua. Trung tâm 4 là ảnh, không lót. */
