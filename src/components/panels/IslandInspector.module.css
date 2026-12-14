@@ -64,6 +64,12 @@
     height: 90dvh;
   }
 
+  .close {
+    flex-basis: 44px;
+    width: 44px;
+    min-height: 44px;
+  }
+
   .controls {
     display: flex;
     min-height: 44px;
