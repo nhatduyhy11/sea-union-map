@@ -26,7 +26,7 @@
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   /* min-height 1 màn: đổi sang tab/board ngắn hơn thì page không co lại —
      co lại là browser kẹp scrollY, cả trang giật lên như vừa refresh. */
   .sidebar {

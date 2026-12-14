@@ -36,7 +36,7 @@
   }
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1200px) {
   /* Map và các điều khiển dùng một màn; BXH nối tiếp bên dưới. */
   .app {
     height: auto;

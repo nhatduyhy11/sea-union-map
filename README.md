@@ -32,10 +32,10 @@ pnpm run build
   - Kéo giữ chuột trên nền để di chuyển (Pan).
   - Cuộn chuột hoặc pinch (trackpad) để thu phóng (Zoom).
   - Nút **Toàn cảnh** trên toolbar để căn chỉnh vừa màn hình (Fit view).
-- **Kích thước canvas:** Map lấy chiều cao còn lại sau header, toolbar, legend và lịch sử; không ép vuông theo bề rộng. Ở ≤1000px, cụm map/điều khiển dùng một viewport rồi đến BXH. Màn ngang thấp dùng header gọn; màn rất nhỏ có thể cuộn thêm để giữ vùng map tối thiểu và đủ điều khiển.
+- **Kích thước canvas:** Map lấy chiều cao còn lại sau header, toolbar, legend và lịch sử; không ép vuông theo bề rộng. Ở ≤1200px, cụm map/điều khiển dùng một viewport rồi đến BXH. Màn ngang thấp dùng header gọn; màn rất nhỏ có thể cuộn thêm để giữ vùng map tối thiểu và đủ điều khiển.
 - **Tra cứu Cứ điểm / Đảo:**
   - **Hover / Focus:** Hiển thị điểm số hiện tại của 4 phe tại node.
-  - **Click node:** Chọn đảo và mở inspector cạnh canvas trên desktop; từ 1000px trở xuống BXH nằm dưới map, chi tiết dùng bottom sheet; màn ngang cao ≤760px dùng panel trượt từ phải. Tiêu đề và nút đóng luôn hiện; vùng điểm/người chơi cuộn trên nền boss đứng yên, bắt đầu ngang thanh điểm đầu tiên. BXH vẫn hiển thị độc lập.
+  - **Click node:** Chọn đảo và mở inspector cạnh canvas trên desktop; trong khoảng 1001–1200px BXH nằm dưới map và inspector vẫn cạnh canvas; từ 1000px trở xuống chi tiết dùng bottom sheet; màn ngang cao ≤760px dùng panel trượt từ phải. Tiêu đề và nút đóng luôn hiện; vùng điểm/người chơi cuộn trên nền boss đứng yên, bắt đầu ngang thanh điểm đầu tiên. BXH vẫn hiển thị độc lập.
   - **Ghim đảo:** Nút ghim trên từng đảo cho phép giữ bảng điểm cố định; tùy chọn **Điểm toàn map** bật/tắt toàn bộ bảng điểm đồng loạt.
   - **Màn ngang thấp:** Panel chi tiết chiếm 280–360px bên phải. Khi vùng map còn thấy thấp hơn 240px (hoặc toàn bộ chiều cao map nếu map thấp hơn), mở chi tiết sẽ cuộn map vào màn và căn đảo ở phần bên trái panel.
   - **Bottom sheet:** Vuốt lên tay kéo để mở rộng; vuốt xuống để thu gọn, vuốt tiếp để đóng. Trạng thái mở rộng giữ nguyên khi đổi đảo; nút × có vùng bấm 44×44px. Sheet animate 220ms, tắt chuyển động khi bật giảm chuyển động hệ thống.

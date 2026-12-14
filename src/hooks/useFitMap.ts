@@ -51,8 +51,8 @@ export function useFitZoom(): number | null {
   return fitZoom;
 }
 
-// Màn xếp BXH dưới map mở sẵn mức zoom gấp đôi fit để kéo được ngay.
-// Nút Toàn cảnh vẫn về mức fit; breakpoint đồng bộ với bố cục workspace.
+// Màn <=1000px mở sẵn mức zoom gấp đôi fit để kéo được ngay.
+// Nút Toàn cảnh vẫn về mức fit; màn lớn hơn giữ fit và inspector cạnh map.
 const MOBILE_QUERY = "(max-width: 1000px)";
 const MOBILE_ZOOM_FACTOR = 2;
 // Trần zoom: 100% trên mobile (đủ đọc nhãn/popup trên màn nhỏ) — zoom 200% ở
