@@ -7,6 +7,7 @@ import {
   useInitialFraming,
 } from "../../hooks/useFitMap";
 import { IslandInspector } from "../panels/IslandInspector";
+import { useFactionFraming } from "../../hooks/useFactionFraming";
 import { useInspectorFraming } from "../../hooks/useInspectorFraming";
 import { useEscUnselect } from "../../hooks/useEscUnselect";
 import { useMapGraph } from "./useMapGraph";
@@ -51,6 +52,7 @@ export function MapCanvas() {
   const { autoFit, maxZoom } = useInitialFraming(fitZoom);
   const canvasRef = useRef<HTMLDivElement>(null);
   const inspectorRef = useRef<HTMLElement>(null);
+  useFactionFraming();
   useInspectorFraming(canvasRef, inspectorRef);
   useEscUnselect();
   return (
