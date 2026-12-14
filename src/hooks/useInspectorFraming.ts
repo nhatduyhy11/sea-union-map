@@ -1,9 +1,15 @@
 import { useLayoutEffect, type RefObject } from "react";
-import { useReactFlow, useStore, type Edge } from "@xyflow/react";
+import { useReactFlow, useStore, useStoreApi, type Edge } from "@xyflow/react";
 import { iconBoxSize } from "../domain/buildMapNodes";
 import { currentMapData } from "../stores/dataset";
 import { useSelection } from "../stores/selection";
 import type { AppNode } from "../types";
+import {
+  cameraDuration,
+  inspectorViewport,
+  prepareVisibleMap,
+  sameViewport,
+} from "./inspectorViewport";
 
 export function useInspectorFraming(
   canvas: RefObject<HTMLDivElement | null>,
@@ -13,11 +19,11 @@ export function useInspectorFraming(
   const openRequest = useSelection((state) => state.openRequest);
   const width = useStore((state) => state.width);
   const height = useStore((state) => state.height);
-  const { setViewport, setCenter, fitView } = useReactFlow<AppNode, Edge>();
+  const store = useStoreApi<AppNode, Edge>();
+  const { getViewport, setViewport } = useReactFlow<AppNode, Edge>();
 
   useLayoutEffect(() => {
     if (!selected || !width || !height) return;
-    // Đợi layout cập nhật khi panel desktop lấy bớt chiều ngang canvas.
     let frame = 0;
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -25,75 +31,42 @@ export function useInspectorFraming(
         const island = currentMapData().ownedIslands.find(
           ({ id }) => id === selected
         );
-        let map = canvas.current?.getBoundingClientRect();
+        const map = canvas.current;
         const inspector = panel.current;
         if (!island || !map || !inspector) return;
-
-        let centerX = width / 2;
-        let centerY = height / 2;
-        let zoom = 1;
-        const style = getComputedStyle(inspector);
-        if (
-          style.position === "fixed" &&
-          style.getPropertyValue("--inspector-edge").trim() === "right"
-        ) {
-          // Mở drawer từ toolbar/BXH khi map gần như nằm ngoài viewport:
-          // đưa map vào màn trước khi căn đảo trong phần bên trái drawer.
-          const visibleHeight = Math.max(
-            0,
-            Math.min(map.bottom, window.innerHeight) - Math.max(map.top, 0)
-          );
-          if (visibleHeight < Math.min(240, map.height)) {
-            window.scrollBy({ top: map.top - 12, behavior: "instant" });
-            map = canvas.current!.getBoundingClientRect();
-          }
-          const left = Math.max(map.left, 0);
-          const right = Math.min(map.right, inspector.offsetLeft);
-          const top = Math.max(map.top, 0);
-          const bottom = Math.min(map.bottom, window.innerHeight);
-          if (right > left && bottom > top) {
-            centerX = (left + right) / 2 - map.left;
-            centerY = (top + bottom) / 2 - map.top;
-            const size = iconBoxSize(island) + 48;
-            zoom = Math.min(zoom, (right - left) / size, (bottom - top) / size);
-          }
-        } else if (style.position === "fixed") {
-          const top = Math.max(map.top, 0);
-          const bottom = Math.min(
-            map.bottom,
-            // Vị trí layout không chịu transform trượt vào của sheet.
-            inspector.offsetTop
-          );
-          // Nếu mở từ BXH nằm dưới map, giữ nguyên cuộn trang. Camera vẫn đến đảo.
-          if (bottom > top) {
-            centerY = (top + bottom) / 2 - map.top;
-            // Chừa chỗ cho viền và nhãn đảo ở trên mép sheet.
-            zoom = Math.min(zoom, (bottom - top) / (iconBoxSize(island) + 48));
-          }
-        }
-
-        void setViewport(
+        const current = getViewport();
+        const target = inspectorViewport(
+          current,
+          { width, height },
+          prepareVisibleMap(map, inspector),
           {
-            x: centerX - island.position.x * zoom,
-            y: centerY - island.position.y * zoom,
-            zoom,
+            position: island.position,
+            iconSize: iconBoxSize(island),
           },
-          {
-            duration: window.matchMedia("(prefers-reduced-motion: reduce)")
-              .matches
-              ? 0
-              : 300,
-          }
+          store.getState()
         );
+        if (!sameViewport(current, target)) {
+          void setViewport(target, { duration: cameraDuration() });
+        }
       });
     };
+    // Gộp yêu cầu mở/resize trong frame và đợi layout của inspector cập nhật.
     schedule();
-    // Đổi chiều cao/orientation có thể đổi sheet thành drawer dù canvas
-    // vuông không đổi kích thước.
+    // Orientation có thể đổi sheet thành drawer dù canvas không đổi kích thước.
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", schedule);
     };
-  }, [canvas, panel, selected, openRequest, width, height, setViewport]);
+  }, [
+    canvas,
+    panel,
+    selected,
+    openRequest,
+    width,
+    height,
+    getViewport,
+    setViewport,
+    store,
+  ]);
 }

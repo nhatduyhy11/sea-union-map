@@ -3,6 +3,7 @@ import { useReactFlow, type Edge } from "@xyflow/react";
 import { currentMapData } from "../stores/dataset";
 import { usePanel } from "../stores/panel";
 import { FIT_VIEW_OPTIONS } from "./useFitMap";
+import { cameraDuration } from "./inspectorViewport";
 import type { AppNode } from "../types";
 
 export function useFactionFraming() {
@@ -11,10 +12,7 @@ export function useFactionFraming() {
   useEffect(() => {
     if (!factionFocus) return;
     const frame = requestAnimationFrame(() => {
-      const duration = window.matchMedia("(prefers-reduced-motion: reduce)")
-        .matches
-        ? 0
-        : 300;
+      const duration = cameraDuration();
       if (factionFocus.factionId === null) {
         void fitView({ ...FIT_VIEW_OPTIONS, duration });
         return;
