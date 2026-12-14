@@ -9,13 +9,46 @@ import styles from "./IslandInspector.module.css";
 
 export function IslandInspector({ panelRef }: { panelRef: Ref<HTMLElement> }) {
   const details = useNodeDetails();
-  return details && <Inspector details={details} panelRef={panelRef} />;
+  const [retained, setRetained] = useState(details);
+
+  useLayoutEffect(() => {
+    if (details) {
+      setRetained(details);
+      return;
+    }
+    if (
+      !window.matchMedia("(max-width: 1000px)").matches ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      setRetained(null);
+      return;
+    }
+    // Dự phòng khi animation bị ngắt hoặc không phát animationend.
+    const timeout = window.setTimeout(() => setRetained(null), 250);
+    return () => window.clearTimeout(timeout);
+  }, [details]);
+
+  const visibleDetails = details ?? retained;
+  return (
+    visibleDetails && (
+      <Inspector
+        details={visibleDetails}
+        panelRef={panelRef}
+        closing={!details}
+        onExited={() => setRetained(null)}
+      />
+    )
+  );
 }
 
 function Inspector({
   details,
   panelRef,
+  closing,
+  onExited,
 }: {
+  closing: boolean;
+  onExited: () => void;
   details: NonNullable<ReturnType<typeof useNodeDetails>>;
   panelRef: Ref<HTMLElement>;
 }) {
@@ -66,6 +99,11 @@ function Inspector({
       ref={panelRef}
       className={styles.inspector}
       data-expanded={expanded}
+      data-closing={closing}
+      inert={closing}
+      onAnimationEnd={(event) => {
+        if (closing && event.target === event.currentTarget) onExited();
+      }}
       aria-label={`Chi tiết ${island.name}`}
     >
       <div

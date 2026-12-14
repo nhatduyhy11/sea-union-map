@@ -32,7 +32,8 @@ export function useInspectorFraming(
         const top = Math.max(map.top, 0);
         const bottom = Math.min(
           map.bottom,
-          inspector.getBoundingClientRect().top
+          // Vị trí layout không chịu transform trượt vào của sheet.
+          inspector.offsetTop
         );
         // Nếu mở từ BXH nằm dưới map, giữ nguyên cuộn trang. Camera vẫn đến đảo.
         if (bottom > top) {
@@ -48,7 +49,12 @@ export function useInspectorFraming(
           y: centerY - island.position.y * zoom,
           zoom,
         },
-        { duration: 300 }
+        {
+          duration: window.matchMedia("(prefers-reduced-motion: reduce)")
+            .matches
+            ? 0
+            : 300,
+        }
       );
     });
     return () => cancelAnimationFrame(frame);
