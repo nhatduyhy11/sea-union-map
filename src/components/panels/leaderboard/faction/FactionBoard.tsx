@@ -18,7 +18,6 @@ import shared from "../shared.module.css";
 import type { FactionBoardEntry } from "../../../../domain/selectors/board/types";
 
 export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
-  const filterMode = usePanel((state) => state.filterMode);
   const openFaction = usePanel((state) => state.openFaction);
   const [sortByScore, setSortByScore] = useState(false);
 
@@ -85,7 +84,6 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
           entry={entry}
           rank={rankById.get(entry.id) ?? 0}
           leading={highlightById.get(entry.id) === 1}
-          filterMode={filterMode}
           open={openFaction === entry.id}
         />
       ))}
@@ -93,24 +91,21 @@ export function FactionBoard({ factions }: { factions: FactionBoardEntry[] }) {
   );
 }
 
-// Filter mode: open do store điều khiển, bấm summary chỉ mở/đóng phe.
+// Open do store điều khiển: chỉ mở một phe tại một thời điểm.
 // Nếu thao tác làm guild đang lọc biến mất khỏi view thì reset view BXH.
-// Free mode: <details> uncontrolled, mở/đóng tự do.
 function FactionItem({
   entry,
   rank,
   leading,
-  filterMode,
   open,
 }: {
   entry: FactionBoardEntry;
   rank: number;
   leading: boolean;
-  filterMode: boolean;
   open: boolean;
 }) {
   return (
-    <details className={shared.item} open={filterMode ? open : undefined}>
+    <details className={shared.item} open={open}>
       <summary
         className={`${shared.summary} ${shared.tintedSummary} ${background.row}`}
         // Highlight phe dẫn đầu nhiên liệu (data cũ thiếu fuel → fallback Điểm
@@ -123,22 +118,15 @@ function FactionItem({
               : undefined,
           } as CSSProperties
         }
-        onClick={
-          filterMode
-            ? (event) => {
-                event.preventDefault();
-                toggleFactionView(
-                  entry.id,
-                  entry.guilds.map((guild) => guild.guild)
-                );
-              }
-            : undefined
-        }
+        onClick={(event) => {
+          event.preventDefault();
+          toggleFactionView(entry.id);
+        }}
       >
         <ResponsiveFactionSummary entry={entry} rank={rank} />
         <ChevronRight size={13} />
       </summary>
-      <GuildList faction={entry} filterMode={filterMode} />
+      <GuildList faction={entry} />
     </details>
   );
 }

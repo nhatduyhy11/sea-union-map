@@ -4,6 +4,11 @@ import {
   closeIsland,
   openIsland,
   resetAll,
+  setFilterMode,
+  setRankingBoard,
+  selectGuildMember,
+  toggleFactionView,
+  toggleGuildFilter,
   togglePlayerFilter,
 } from "./commands";
 import { useMapView } from "./mapView";
@@ -14,6 +19,34 @@ afterEach(() => {
   usePanel.setState(usePanel.getInitialState(), true);
   useSelection.setState(useSelection.getInitialState(), true);
   useMapView.setState(useMapView.getInitialState(), true);
+});
+
+test("Faction selection stays single when personal multi-select is enabled", () => {
+  setRankingBoard("player");
+  setFilterMode(false);
+  setRankingBoard("faction");
+  toggleFactionView("f1");
+  toggleGuildFilter("g1");
+  selectGuildMember("g1", "p1");
+
+  toggleFactionView("f2");
+  assert.equal(usePanel.getState().openFaction, "f2");
+  assert.equal(usePanel.getState().openGuild, null);
+  assert.equal(usePanel.getState().selectedMember, null);
+  assert.equal(useMapView.getState().filter, null);
+
+  toggleGuildFilter("g2");
+  toggleGuildFilter("g3");
+  assert.equal(usePanel.getState().openGuild, "g3");
+  assert.deepEqual(useMapView.getState().filter, { kind: "guild", id: "g3" });
+
+  toggleFactionView("f2");
+  assert.equal(usePanel.getState().openFaction, null);
+  assert.equal(usePanel.getState().openGuild, null);
+  assert.equal(useMapView.getState().filter, null);
+
+  setRankingBoard("player");
+  assert.equal(usePanel.getState().filterMode, false);
 });
 
 test("Opening, switching and closing details preserves the player board and filter", () => {

@@ -60,7 +60,7 @@ export function setFilterMode(on: boolean) {
   if (!on) resetRankingView();
 }
 
-// Mở/đóng guild ở tab Phe (filter mode): guild mở chính là filter canvas;
+// Mở/đóng guild ở tab Phe: guild mở chính là filter canvas;
 // collapse guild đang mở = gỡ filter + thu gọn accordion, giữ nguyên faction
 // đang mở và các trạng thái khác của BXH (không reset view toàn phần).
 export function toggleGuildFilter(guild: string) {
@@ -93,11 +93,9 @@ export function selectGuildMember(guild: string, member: string) {
 // Mở/đóng faction row — thuần view (accordion một faction tại một thời điểm,
 // không filter). Ngoại lệ: thao tác làm guild đang mở biến mất khỏi view
 // (đóng faction chứa nó, hoặc mở faction khác) → reset view toàn phần.
-export function toggleFactionView(factionId: string, guildNames: string[]) {
+export function toggleFactionView(factionId: string) {
   const panel = usePanel.getState();
-  const orphansGuild =
-    panel.openGuild !== null && guildNames.includes(panel.openGuild);
-  if (orphansGuild) {
+  if (panel.openGuild !== null) {
     resetRankingView();
     if (panel.openFaction !== factionId) panel.setOpenFaction(factionId);
     return;

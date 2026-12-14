@@ -1,4 +1,4 @@
-/* Guild row: button (filter mode) / summary (free mode) dùng chung layout. */
+/* Guild row mở danh sách thành viên và lọc canvas. */
 .guildToggle {
   display: flex;
   align-items: center;
@@ -9,15 +9,6 @@
   color: var(--text-secondary, #5d707b);
   border-radius: 4px;
   text-align: left;
-}
-
-summary.guildToggle {
-  cursor: pointer;
-  list-style: none;
-}
-
-summary.guildToggle::-webkit-details-marker {
-  display: none;
 }
 
 button.guildToggle:hover {
@@ -72,14 +63,6 @@ button.guildToggle:hover {
   white-space: nowrap;
 }
 
-.guildDetails {
-  display: block;
-}
-
-.guildDetails[open] > .guildToggle > svg {
-  transform: rotate(90deg);
-}
-
 .memberList {
   margin: 3px 0 6px;
   padding: 4px 6px;
@@ -115,13 +98,6 @@ button.memberRow:hover {
 
 .memberSelected b {
   font-weight: 500;
-}
-
-/* Free mode: member chỉ hiển thị — không affordance tương tác. */
-.memberInert {
-  padding-left: 0;
-  padding-right: 0;
-  background: transparent;
 }
 
 /* Khối guild tab Phe: khi expand guild cần thấy ~15 member cùng lúc, giữ
