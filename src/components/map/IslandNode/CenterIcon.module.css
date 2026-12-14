@@ -99,8 +99,8 @@
 }
 
 .centerArt.active {
-  --ring: var(--highlight-green);
-  --halo: var(--highlight-green);
+  --ring: var(--selection-ring, var(--highlight-green));
+  --halo: var(--selection-ring, var(--highlight-green));
   transform: scale(1.04);
 }
 

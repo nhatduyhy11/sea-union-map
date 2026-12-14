@@ -75,6 +75,28 @@ test("Map projection keeps pinning independent from global stats and filtering",
   );
 });
 
+test("Selecting outside a filter keeps the island dim and the matching islands lit", () => {
+  for (const matched of [new Set(["1-1"]), new Set<string>()]) {
+    const nodes = buildMapNodes(
+      islands,
+      new Map(),
+      new Map(),
+      new Set(),
+      factions,
+      { selected: "2-1", pinned: new Set(), showAll: false, matched },
+      { openIsland: () => {}, togglePin: () => {} }
+    );
+    const selected = nodes.find((node) => node.id === "2-1")!;
+    assert.equal(selected.data.active, true);
+    assert.equal(selected.data.dim, true);
+    assert.equal(selected.data.matched, false);
+    assert.equal(
+      nodes.find((node) => node.id === "1-1")?.data.dim,
+      !matched.has("1-1")
+    );
+  }
+});
+
 test("Map projection carries icon, frontline info and defend flag onto node data", () => {
   const scoresByNode = new Map(
     islands.map((island) => [

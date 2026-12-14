@@ -101,9 +101,33 @@
 /* Dim (filter guild/player) luôn thắng các trạng thái làm sáng ở trên, kể cả
    neutral + hot và trung tâm. */
 .island.dim,
+.island.dim.locked,
 .island.dim.locked:hover,
 .island.dim.locked:focus-within {
   --node-opacity: 0.1;
+}
+
+/* Viền chọn nằm riêng để không bị mờ theo đảo ngoài filter. */
+.island.dim.active {
+  --selection-ring: transparent;
+}
+
+.island.dim.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 42.5px;
+  width: var(--icon-box, 55px);
+  height: var(--icon-box, 55px);
+  border-radius: 18px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: 0 0 0 5px #d97706;
+  pointer-events: none;
+}
+
+.island.center.dim.active::after {
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
 }
 
 /* Popup điểm nằm dưới nhãn: mép dưới ảnh + nhãn + khoảng hở như node thường. */

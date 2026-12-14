@@ -76,10 +76,20 @@
 
 .islandIcon.active {
   box-shadow:
-    0 0 0 5px var(--highlight-green),
-    0 0 0 12px color-mix(in srgb, var(--highlight-green) 65%, transparent),
-    0 0 38px 16px var(--highlight-green),
-    0 0 64px 26px color-mix(in srgb, var(--highlight-green) 50%, transparent);
+    0 0 0 5px var(--selection-ring, var(--highlight-green)),
+    0 0 0 12px
+      color-mix(
+        in srgb,
+        var(--selection-ring, var(--highlight-green)) 65%,
+        transparent
+      ),
+    0 0 38px 16px var(--selection-ring, var(--highlight-green)),
+    0 0 64px 26px
+      color-mix(
+        in srgb,
+        var(--selection-ring, var(--highlight-green)) 50%,
+        transparent
+      );
 }
 
 /* ─── Cảm ứng (iPhone): bỏ shadow blur, chỉ giữ vành đặc ───
@@ -104,7 +114,12 @@
 
   .islandIcon.active {
     box-shadow:
-      0 0 0 5px var(--highlight-green),
-      0 0 0 12px color-mix(in srgb, var(--highlight-green) 50%, transparent);
+      0 0 0 5px var(--selection-ring, var(--highlight-green)),
+      0 0 0 12px
+        color-mix(
+          in srgb,
+          var(--selection-ring, var(--highlight-green)) 50%,
+          transparent
+        );
   }
 }
