@@ -3,9 +3,12 @@
   text-align: left;
 }
 
-.row:hover,
-.row[aria-current="true"] {
+.row:hover {
   box-shadow: inset 0 0 0 1px var(--accent-border, #b2ddcb);
+}
+
+.row[aria-current="true"] {
+  box-shadow: inset 0 0 0 2px var(--accent, #0d8a65);
 }
 
 /* Row cứ điểm có boss: ảnh boss (--boss-bg) vẽ mờ ở lớp ::before nằm dưới
