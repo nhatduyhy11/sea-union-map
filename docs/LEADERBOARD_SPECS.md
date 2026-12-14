@@ -78,6 +78,12 @@ Contract: **mỗi tab dùng đúng bảng server của tab đó**, chỉ những
 - **Hiển thị khi filter bật:** node có đóng góp của guild/player được highlight, node còn lại bị dim; guild/player không có trong index → mọi node dim. Edge không highlight theo filter — toàn bộ edge chỉ bị dim (edge phe opacity 0.2, edge trung lập 0.12) để node được highlight nổi lên. Không filter → edge ở trạng thái nghỉ (edge phe 0.7, trung lập theo opacity cấu hình).
 - **Legend chân canvas:** **display-only** (swatch `color` + tên phe `labelColor`), không có tương tác lọc.
 
+### Bố cục responsive
+
+- Canvas lấy phần chiều cao còn lại sau các vùng điều khiển trong workspace; không dùng tỉ lệ vuông cố định. Ở ≤1000px, header ứng dụng và cụm map/điều khiển chiếm một viewport trước BXH; chiều cao tối thiểu của map được ưu tiên khi màn quá nhỏ hoặc nội dung điều khiển xuống nhiều dòng.
+- Màn ngang rộng ≤1000px và cao ≤760px, hoặc màn ngang cao ≤600px, dùng header/heading/toolbar/footer gọn. Mobile dọc cao ≤650px giảm khoảng cách và giữ canvas tối thiểu 160px; các chế độ khác giữ tối thiểu `min(180px, 36dvh)`. Legend và lịch sử luôn có đủ chiều cao nội dung, không đè lên BXH.
+- Zoom ban đầu và trần zoom dùng cùng breakpoint 1000px với workspace, cập nhật khi đổi kích thước. Nút Toàn cảnh vẫn fit toàn map; đảo đang mở được căn theo vùng canvas còn nhìn thấy.
+
 ### 2.2. Filter Mode (Header chung của BXH)
 
 - Trên đỉnh panel BXH có header chung gồm eyebrow `"TOÀN CHIẾN TRƯỜNG"` và checkbox **`"Chọn nhiều"`** (mặc định: tắt). Giá trị checkbox là nghịch đảo của `filterMode`: bỏ chọn = lọc canvas, chọn = xem tự do.
@@ -125,8 +131,9 @@ Contract: **mỗi tab dùng đúng bảng server của tab đó**, chỉ những
 - **Row đảo:** `<id> <tên đảo>` / `K phe · <điểm phe cao nhất> (x%)` (màu `labelColor` của phe đó, % so với tổng điểm đảo, làm tròn xuống). Đảo trung lập thì nối thêm `/ <claimThreshold>`; đảo chưa có điểm chỉ hiển thị `/ <claimThreshold>`. Đảo có owner được tint màu phe chủ (nền nhạt + viền trái).
 - **Hover dòng đảo:** hiện popup trên canvas; rời dòng thì gỡ hover.
 - **Click dòng đảo:** chọn đảo, mở inspector và xoá query tìm kiếm. Canvas tự căn đảo theo vùng còn nhìn thấy; BXH, filter và accordion giữ nguyên. Row không có phần expand.
-- **Inspector đảo:** tiêu đề và nút đóng luôn hiện; chỉ vùng thanh điểm/người chơi cuộn. Nền boss đứng yên trong vùng cuộn, bắt đầu ngang mép trên thanh điểm đầu tiên; không phủ tiêu đề. Trên 1000px đặt inspector cạnh canvas và BXH ở cột phải. Từ 1000px trở xuống dùng bottom sheet, BXH xếp dưới map và cuộn theo trang. Tay kéo: vuốt lên mở rộng; vuốt xuống khi mở rộng thì thu gọn, khi thu gọn thì đóng; bấm tay kéo đổi giữa hai mức cao. Cuộn danh sách không điều khiển sheet. Mức mở rộng giữ nguyên khi đổi đảo trong cùng lần mở, đóng rồi mở lại bắt đầu thu gọn. Nút × có vùng bấm 44×44px trên sheet.
-- **Chuyển động sheet:** trượt mở/đóng và chuyển chiều cao trong 220ms; giữ nội dung đến hết animation đóng. Với `prefers-reduced-motion: reduce`, bỏ animation/transition của sheet và animation căn camera.
+- **Inspector đảo:** tiêu đề và nút đóng luôn hiện; chỉ vùng thanh điểm/người chơi cuộn. Nền boss đứng yên trong vùng cuộn, bắt đầu ngang mép trên thanh điểm đầu tiên; không phủ tiêu đề. Trên 1000px đặt inspector cạnh canvas và BXH ở cột phải. Từ 1000px trở xuống BXH xếp dưới map và cuộn theo trang; inspector dùng bottom sheet, riêng màn ngang cao ≤760px dùng panel trượt từ phải rộng 280–360px, cao bằng viewport và không có tay kéo. Panel phải không đổi mức mở rộng đã chọn của bottom sheet khi xoay màn. Tay kéo: vuốt lên mở rộng; vuốt xuống khi mở rộng thì thu gọn, khi thu gọn thì đóng; bấm tay kéo đổi giữa hai mức cao. Cuộn danh sách không điều khiển sheet. Mức mở rộng giữ nguyên khi đổi đảo trong cùng lần mở, đóng rồi mở lại bắt đầu thu gọn. Nút × có vùng bấm 44×44px trên sheet.
+- **Căn đảo khi dùng panel phải:** camera căn vào phần map còn thấy bên trái panel. Nếu chiều cao map nhìn thấy nhỏ hơn `min(240px, chiều cao map)`, cuộn trang để đưa map vào màn trước khi căn đảo; bottom sheet giữ nguyên vị trí cuộn trang.
+- **Chuyển động inspector:** sheet trượt dọc, panel phải trượt ngang; mở/đóng và chuyển chiều cao sheet trong 220ms; giữ nội dung đến hết animation đóng. Với `prefers-reduced-motion: reduce`, bỏ animation/transition của sheet và animation căn camera.
 - **Đóng inspector:** nút × hoặc Esc bỏ chọn đảo; không gọi fit view hay reset filter BXH. Esc trong ô tìm kiếm có chữ chỉ xoá query.
 
 ### 2.4. Quy tắc Reset View
