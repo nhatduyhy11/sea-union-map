@@ -50,11 +50,14 @@
   color: var(--text-muted, #7d8f9a);
 }
 
+.detail.nodeDetail {
+  padding-top: 12px;
+}
+
 .titleRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 25px;
 }
 
 .titlePin {
@@ -74,6 +77,10 @@
 
 .titlePin[aria-pressed="true"] svg {
   fill: currentColor;
+}
+
+.titleRow .title {
+  flex: 1;
 }
 
 .title {
@@ -107,7 +114,7 @@
 }
 
 .factionScores {
-  margin: 23px 0 12px;
+  margin: 12px 0;
 }
 
 .hasBoss .factionScores {

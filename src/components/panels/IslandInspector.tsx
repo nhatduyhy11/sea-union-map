@@ -49,6 +49,18 @@ function Inspector({
     body.current?.scrollTo({ top: 0 });
   }, [island.id]);
 
+  const closeButton = (
+    <button
+      ref={close}
+      type="button"
+      className={styles.close}
+      aria-label="Đóng chi tiết"
+      onClick={closeIsland}
+    >
+      <X size={18} />
+    </button>
+  );
+
   return (
     <aside
       ref={panelRef}
@@ -56,7 +68,9 @@ function Inspector({
       data-expanded={expanded}
       aria-label={`Chi tiết ${island.name}`}
     >
-      <div className={styles.controls}>
+      <div
+        className={`${styles.controls} ${!island.base ? styles.nodeControls : ""}`}
+      >
         <button
           type="button"
           className={styles.handle}
@@ -90,15 +104,7 @@ function Inspector({
         >
           <span />
         </button>
-        <button
-          ref={close}
-          type="button"
-          className={styles.close}
-          aria-label="Đóng chi tiết"
-          onClick={closeIsland}
-        >
-          <X size={18} />
-        </button>
+        {island.base && closeButton}
       </div>
       <div className={styles.body} ref={body}>
         {island.base ? (
@@ -110,6 +116,7 @@ function Inspector({
         ) : (
           <NodeDetails
             key={island.id}
+            headerAction={closeButton}
             details={details}
             pinned={pinned}
             onTogglePin={togglePin}

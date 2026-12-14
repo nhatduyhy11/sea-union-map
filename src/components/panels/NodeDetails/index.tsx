@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Pin } from "lucide-react";
 import { bossImageUrl } from "../../../data/nodeBosses";
 import { compact } from "../../../utils/format";
@@ -10,12 +10,14 @@ import type { NodeDetailData } from "../../../domain/selectors/nodeDetails";
 
 export interface NodeDetailsProps {
   details: NodeDetailData;
+  headerAction: ReactNode;
   pinned: boolean;
   onTogglePin: (id: string) => void;
 }
 
 export function NodeDetails({
   details,
+  headerAction,
   pinned,
   onTogglePin,
 }: NodeDetailsProps) {
@@ -35,7 +37,7 @@ export function NodeDetails({
   const bossImage = bossId ? bossImageUrl(bossId) : undefined;
   return (
     <div
-      className={`${styles.detail} ${bossImage ? styles.hasBoss : ""}`}
+      className={`${styles.detail} ${styles.nodeDetail} ${bossImage ? styles.hasBoss : ""}`}
       style={
         bossImage
           ? ({
@@ -44,9 +46,6 @@ export function NodeDetails({
           : undefined
       }
     >
-      <div className={styles.detailTop}>
-        <span className={styles.eyebrow}>THÔNG TIN CỨ ĐIỂM</span>
-      </div>
       <div className={styles.titleRow}>
         <span
           className={styles.idTag}
@@ -79,6 +78,7 @@ export function NodeDetails({
             ({compact(island.claimThreshold)})
           </span>
         </h2>
+        {headerAction}
       </div>
       <div className={styles.factionScores}>
         <FactionScoreBars

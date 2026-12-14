@@ -18,11 +18,18 @@
   padding-inline: 6px;
 }
 
+.nodeControls {
+  display: none;
+}
+
 .close {
   z-index: 1;
   display: grid;
   place-items: center;
+  flex: 0 0 40px;
   width: 40px;
+  min-height: 40px;
+  align-self: flex-start;
   color: var(--text-secondary, #5d707b);
 }
 
@@ -58,6 +65,7 @@
   }
 
   .controls {
+    display: flex;
     min-height: 44px;
   }
 
