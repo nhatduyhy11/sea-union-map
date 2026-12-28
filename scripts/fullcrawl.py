@@ -1,8 +1,8 @@
-"""Batch SEA crawler: chạy tuần tự mọi account trong auth JSON.
+"""Batch SEA crawler: chạy mọi account trong auth JSON, tuần tự hoặc song song (--jobs).
 
 Mỗi key (email) trong ``<prefix>_allLoginList.value`` của auth JSON là một lượt
 fresh-auth crawl qua ``tools/socket_log/sea_socket/crawler.py`` — cùng flow
-``--auth-json PATH --acc EMAIL`` như chạy tay, chỉ khác gọi liền nhau:
+``--auth-json PATH --acc EMAIL`` như chạy tay, chỉ khác gọi hàng loạt:
 
 - Trước/sau mỗi lượt log key + duration; mỗi dòng stdout của crawler có prefix
   ``[email]`` để phân biệt các lượt khi cuộn log.
@@ -10,13 +10,15 @@ fresh-auth crawl qua ``tools/socket_log/sea_socket/crawler.py`` — cùng flow
   khi mở browser — dùng lại rule chọn account của ``browser/auth.py``.
 - Token hết hạn ghi EXPIRED và luôn sang lượt kế, kể cả với ``--fail-fast``.
 - Acc chưa có guild ghi NO_GUILD, cũng luôn sang lượt kế.
-- Crawl fail ghi FAIL rồi sang lượt kế, trừ khi ``--fail-fast``.
+- Crawl fail ghi FAIL rồi sang lượt kế, trừ khi ``--fail-fast`` (không mở lượt mới,
+  các lượt đang chạy vẫn chạy nốt).
 - Cuối chạy in bảng tổng kết + list acc cần lấy lại token + cảnh báo các acc cùng server (lượt ghi sau đè
   file ``<server>.json`` của lượt trước).
 
 Usage:
     uv run python scripts/fullcrawl.py /path/to/auth.json
     uv run python scripts/fullcrawl.py /path/to/auth.json --dry-run
+    uv run python scripts/fullcrawl.py /path/to/auth.json --headless --jobs 3
     uv run python scripts/fullcrawl.py /path/to/auth.json --headless \
         --dump-out src/data/snapshots/261116/
 
@@ -32,6 +34,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Iterable
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from datetime import datetime
 from pathlib import Path
 from typing import TextIO, cast
@@ -58,6 +61,7 @@ FAIL_RED = "\033[38;5;196m"
 ANSI_COLOR = re.compile(r"\x1b\[[0-9;]*m")
 LOG_DIR = REPO_ROOT / ".tmp"
 _log_file: TextIO | None = None
+_emit_lock = threading.Lock()
 select_account = cast(Callable[[object, str], tuple[object, str]], auth.select_account)
 
 
@@ -67,10 +71,11 @@ def fmt_duration(seconds: float) -> str:
 
 def emit(line: str) -> None:
     """In ra console + append vào log file (bỏ ANSI để file sạch)."""
-    print(line, flush=True)
-    if _log_file is not None:
-        _ = _log_file.write(ANSI_COLOR.sub("", line) + "\n")
-        _log_file.flush()
+    with _emit_lock:
+        print(line, flush=True)
+        if _log_file is not None:
+            _ = _log_file.write(ANSI_COLOR.sub("", line) + "\n")
+            _log_file.flush()
 
 
 def log(message: str) -> None:
@@ -168,6 +173,7 @@ class Arguments(argparse.Namespace):
     only: str | None = None
     fail_fast: bool = False
     timeout_min: float = 0
+    jobs: int = 1
     dry_run: bool = False
 
 
@@ -192,9 +198,13 @@ def main() -> None:
     _ = parser.add_argument("--timeout-min", type=float, default=0,
                         help="Giới hạn phút mỗi lượt (0 = không giới hạn); " +
                              "quá hạn thì kill và ghi FAIL")
+    _ = parser.add_argument("--jobs", type=int, default=1,
+                        help="Số acc crawl song song (mặc định 1); mỗi acc mở 1 browser")
     _ = parser.add_argument("--dry-run", action="store_true",
                         help="List account + validation, không crawl")
     args = parser.parse_args(namespace=Arguments())
+    if args.jobs < 1:
+        parser.error("--jobs phải >= 1")
     if args.no_dump and args.dump_out is not None:
         parser.error("--no-dump không dùng cùng --dump-out")
     try:
@@ -253,16 +263,27 @@ def main() -> None:
         _log_file = log_file
         try:
             log(f"log: {log_path}")
-            for index, email in enumerate(runnable, start=1):
-                log(f"— lượt {index}/{len(runnable)} —")
-                status, server = crawl_one(email, auth_path, dump_out,
-                                           headless=args.headless,
-                                           timeout_min=args.timeout_min,
-                                           event_start=args.event_start)
-                results.append((email, status, server))
-                if status == "FAIL" and args.fail_fast:
-                    log("fail-fast: dừng cả loạt.")
-                    break
+            queue = list(enumerate(runnable, start=1))
+            running: dict[Future[tuple[str, str | None]], str] = {}
+            with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+                while queue or running:
+                    while queue and len(running) < args.jobs:
+                        index, email = queue.pop(0)
+                        log(f"— lượt {index}/{len(runnable)} —")
+                        running[pool.submit(crawl_one, email, auth_path, dump_out,
+                                            headless=args.headless,
+                                            timeout_min=args.timeout_min,
+                                            event_start=args.event_start)] = email
+                    # Timeout để Ctrl+C không bị kẹt trong lock trên Windows.
+                    done, _pending = wait(running, timeout=0.5,
+                                          return_when=FIRST_COMPLETED)
+                    for future in done:
+                        status, server = future.result()
+                        results.append((running.pop(future), status, server))
+                        if status == "FAIL" and args.fail_fast and queue:
+                            log("fail-fast: dừng cả loạt.")
+                            queue.clear()
+            results.sort(key=lambda row: runnable.index(row[0]))
 
             # Tổng kết gọn: trạng thái + server mỗi acc (thời lượng từng lượt ở log trên).
             log("===== TỔNG KẾT =====")

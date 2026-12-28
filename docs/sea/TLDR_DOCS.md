@@ -64,6 +64,7 @@ uv run python scripts/fullcrawl.py /path/to/auth.json --dry-run          # list 
 uv run python scripts/fullcrawl.py /path/to/auth.json                    # crawl tuần tự, dump vào src/data/snapshots/<event-day>/
 uv run python scripts/fullcrawl.py /path/to/auth.json \
  --headless --timeout-min 10
+uv run python scripts/fullcrawl.py /path/to/auth.json --headless --jobs 3  # 3 acc song song, nhanh hơn, tốn RAM hơn
 uv run python scripts/fullcrawl.py /path/to/auth.json --only 'a@x.com,b@x.com'
 uv run python scripts/fullcrawl.py /path/to/auth.json --fail-fast        # dừng cả loạt khi 1 acc FAIL
 

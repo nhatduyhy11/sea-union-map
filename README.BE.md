@@ -103,7 +103,8 @@ uv run python tools/socket_log/sea_socket/crawler.py \
 #    Các lượt song song nên dùng --dump-out thư mục để tách theo server;
 #    mặc định public/sea-live-dev.json là một file chung, lượt ghi cuối sẽ thắng.
 
-#    Crawl tuần tự MỌI acc trong auth JSON — wrapper scripts/fullcrawl.py:
+#    Crawl MỌI acc trong auth JSON — wrapper scripts/fullcrawl.py
+#    (mặc định tuần tự; --jobs N chạy N acc song song, mỗi acc 1 browser):
 uv run python scripts/fullcrawl.py /path/to/auth.json
 #    Mỗi key email trong *_allLoginList.value là 1 lượt crawler như trên
 #    (dump-only thiếu userLoginData cũng dùng được — tự dựng wrapper);

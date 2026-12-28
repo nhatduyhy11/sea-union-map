@@ -2,6 +2,7 @@
 
 import sys
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from typing import cast
@@ -76,6 +77,42 @@ class FullcrawlTests(unittest.TestCase):
         lines = [call.args[0] for call in log.call_args_list]
         self.assertTrue(any("1/2 acc chưa có guild" in line and "--only 'a@example.com'" in line
                             for line in lines))
+
+    def run_batch(self, emails: list[str], crawl_one: object, *extra: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(sys, "argv", ["fullcrawl", "auth.json", "--no-dump",
+                                           "--event-start", "261207", *extra]), \
+                patch.object(fullcrawl, "LOG_DIR", Path(tmp)), \
+                patch.object(fullcrawl, "load_accounts", return_value=({}, emails)), \
+                patch.object(fullcrawl, "select_account"), \
+                patch.object(fullcrawl, "crawl_one", crawl_one), \
+                patch.object(fullcrawl, "log") as log:
+            try:
+                fullcrawl.main()
+            except SystemExit as exc:
+                self.assertEqual(exc.code, 1)
+        return [call.args[0] for call in log.call_args_list]
+
+    def test_jobs_overlap_and_summary_keeps_account_order(self):
+        both_running = threading.Barrier(2, timeout=5)
+        b_finished = threading.Event()
+
+        def crawl_one(email: str, *_args: object, **_kwargs: object) -> tuple[str, str]:
+            _ = both_running.wait()  # breaks unless two accounts run at once
+            if email == "a@example.com":
+                self.assertTrue(b_finished.wait(5))
+            else:
+                b_finished.set()
+            return "DONE", email[0]
+
+        lines = self.run_batch(["a@example.com", "b@example.com"], crawl_one, "--jobs", "2")
+        rows = [line.split()[0] for line in lines if "server=" in line]
+        self.assertEqual(rows, ["a@example.com", "b@example.com"])
+
+    def test_fail_fast_starts_no_further_account(self):
+        crawl_one = Mock(return_value=("FAIL", None))
+        _ = self.run_batch(["a@example.com", "b@example.com"], crawl_one, "--fail-fast")
+        self.assertEqual(crawl_one.call_count, 1)
 
     def test_default_event_uses_calendar_during_round(self):
         with patch.object(sys, "argv", ["fullcrawl", "auth.json", "--dry-run"]), \
