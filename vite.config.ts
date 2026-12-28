@@ -22,6 +22,8 @@ export default defineConfig(({ command, mode }) => {
         }),
     ].filter(Boolean),
     esbuild: { jsx: "automatic" },
+    // .tmp chứa hàng chục nghìn file crawl; watch chúng làm dev server treo.
+    server: { watch: { ignored: ["**/.tmp/**"] } },
     // Tự động nhận diện base path:
     // 1. Ưu tiên BASE_URL nếu được truyền từ CLI/script.
     // 2. Trên GitHub Actions: tự động lấy /<repo-name>/ từ biến GITHUB_REPOSITORY.

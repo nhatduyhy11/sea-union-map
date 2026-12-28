@@ -112,8 +112,8 @@ test("Every valid board row becomes one contribution on a known island", () => {
 
 test("playerBoard keeps server top-200 order and joins brief names", () => {
   assert.ok(
-    playerBoard.length === 200,
-    `top-200, thực tế ${playerBoard.length}`
+    playerBoard.length > 0 && playerBoard.length <= 200,
+    `1–200 dòng (đầu event chưa đủ 200), thực tế ${playerBoard.length}`
   );
   for (let i = 1; i < playerBoard.length; i++)
     assert.ok(playerBoard[i - 1].rank < playerBoard[i].rank, "rank tăng dần");
