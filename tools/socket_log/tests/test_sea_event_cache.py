@@ -25,12 +25,12 @@ from sea_socket.event_cache import (
 class SeaCacheTests(unittest.TestCase):
     def test_all_migrated_snapshots_have_valid_cache_and_no_embedded_info(self):
         for path in (REPO / "src/data/snapshots").glob("*/*.json"):
-            dump = json.loads(path.read_text())
+            dump = json.loads(path.read_text(encoding="utf-8"))
             self.assertFalse(set(INFO_KEYS) & dump.keys(), path)
             info = load_info(dump["eventStart"], dump["server"])
             self.assertIsNotNone(info)
             bosses = ROOT / dump["eventStart"] / dump["server"] / "bosses.json"
-            self.assertTrue(json.loads(bosses.read_text()))
+            self.assertTrue(json.loads(bosses.read_text(encoding="utf-8")))
 
     def test_single_server_captured_builder_schema_matches_migration(self):
         # Raw captures are local evidence, not a prerequisite for portable CI.
@@ -43,7 +43,7 @@ class SeaCacheTests(unittest.TestCase):
                 for name in ("players.jsonl", "guild-names.json", "map-snapshot.json")
             ):
                 continue
-            raw = json.loads((meta.parent / "map-snapshot.json").read_text())
+            raw = json.loads((meta.parent / "map-snapshot.json").read_text(encoding="utf-8"))
             roster = {
                 str(pid): str(gid)
                 for gid, members in raw.get("guild_roster", {}).items()
@@ -63,7 +63,7 @@ class SeaCacheTests(unittest.TestCase):
         self.assertEqual(built["guildRoster"], target_roster)
         captured = {
             str(b["id"]): b
-            for line in (run / "players.jsonl").read_text().splitlines()
+            for line in (run / "players.jsonl").read_text(encoding="utf-8").splitlines()
             if (b := json.loads(line)).get("name")
         }
         self.assertEqual(set(built["briefs"]), set(captured))
@@ -87,12 +87,12 @@ class SeaCacheTests(unittest.TestCase):
             for child in run.iterdir():
                 if child.name not in ("meta.json", "players.jsonl", "guild-names.json"):
                     (cached_run / child.name).symlink_to(child.resolve())
-            meta = json.loads((run / "meta.json").read_text())
+            meta = json.loads((run / "meta.json").read_text(encoding="utf-8"))
             meta.update(server="517", event_start=event)
             (cached_run / "meta.json").write_text(json.dumps(meta))
             output = Path(tmp) / "517.json"
             dump_run(cached_run, out=output)
-            dump = json.loads(output.read_text())
+            dump = json.loads(output.read_text(encoding="utf-8"))
             self.assertFalse(set(INFO_KEYS) & dump.keys())
             self.assertEqual((dump["eventStart"], dump["server"]), (event, "517"))
         print(

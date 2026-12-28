@@ -112,7 +112,7 @@ def cut_frame(capture_dir: str, frame_no: int) -> None:
     """Split a response frame with the TRUE 8-byte response header:
     [len:2][ssid:1][fragIdx:1][fragCount:1][module:1][cmd:2][compress:1] (see
     SocketMgr.onMessageParser in the game bundle — byte 7 = QuickLZ flag)."""
-    rows = [json.loads(line) for line in (pathlib.Path(capture_dir) / "index.jsonl").read_text().splitlines() if line.strip()]
+    rows = [json.loads(line) for line in (pathlib.Path(capture_dir) / "index.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     rec = next(r for r in rows if r.get("n") == frame_no)
     raw = (pathlib.Path(capture_dir) / rec["file"]).read_bytes()
     size = int.from_bytes(raw[0:2], "big")
@@ -127,7 +127,7 @@ def cut_frame(capture_dir: str, frame_no: int) -> None:
 
 
 async def decode(mode: str, b64_files: list[str]) -> None:
-    bodies = [pathlib.Path(p).read_text() for p in b64_files]
+    bodies = [pathlib.Path(p).read_text(encoding="utf-8") for p in b64_files]
     async with async_playwright() as pw:
         browser = await pw.chromium.launch(headless=True, channel="chrome")
         page = await browser.new_page(viewport={"width": 640, "height": 720})

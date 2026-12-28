@@ -51,7 +51,7 @@ def extract_mine_state(capture_dir: pathlib.Path) -> dict:
         return datetime.datetime.fromtimestamp(value, datetime.timezone.utc).isoformat()
 
     frames: dict[int, bytes] = {}
-    for line in (capture_dir / "index.jsonl").read_text().splitlines():
+    for line in (capture_dir / "index.jsonl").read_text(encoding="utf-8").splitlines():
         record = json.loads(line)
         if record.get("dir") != "R" or not record.get("n"):
             continue
@@ -171,7 +171,7 @@ def extract_mine_events(capture_dir: pathlib.Path) -> list[dict]:
     like '[["AEMìn"],[28000],[5047],[9001]]' → player, template, pos, action.
     """
     events = []
-    for line in (capture_dir / "index.jsonl").read_text().splitlines():
+    for line in (capture_dir / "index.jsonl").read_text(encoding="utf-8").splitlines():
         record = json.loads(line)
         if record.get("dir") != "R" or not record.get("n"):
             continue

@@ -359,7 +359,7 @@ def main() -> None:
     _ = parser.add_argument("--server", default=None,
                         help="Cụm server của run (mặc định đọc meta.json; override phải khớp)")
     args = parser.parse_args(namespace=Arguments())
-    meta = cast(Metadata, json.loads((args.crawl / "meta.json").read_text()))
+    meta = cast(Metadata, json.loads((args.crawl / "meta.json").read_text(encoding="utf-8")))
     server = args.server or meta.get("server")
     if not server or not meta.get("event_start"):
         parser.error("run metadata requires server and event_start")

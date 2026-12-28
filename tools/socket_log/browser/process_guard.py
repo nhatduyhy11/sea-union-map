@@ -51,7 +51,7 @@ def acquire_profile_lock(
     profile_dir.mkdir(parents=True, exist_ok=True)
     if lock_path.exists():
         try:
-            pid = int(lock_path.read_text().strip())
+            pid = int(lock_path.read_text(encoding="utf-8").strip())
         except ValueError:
             pid = None  # corrupt lock from a run that died without cleanup
         if pid is not None and pid_alive(pid):
@@ -70,7 +70,7 @@ def release_profile_lock(
     """Drop the lock file only if it still belongs to this process."""
     lock_path = profile_dir / lock_name
     try:
-        if lock_path.read_text().strip() == str(os.getpid()):
+        if lock_path.read_text(encoding="utf-8").strip() == str(os.getpid()):
             lock_path.unlink()
     except OSError:
         pass

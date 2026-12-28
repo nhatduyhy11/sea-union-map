@@ -152,7 +152,7 @@ def main() -> None:
 
     rows = [
         json.loads(line)
-        for line in (args.capture_dir / "index.jsonl").read_text().splitlines()
+        for line in (args.capture_dir / "index.jsonl").read_text(encoding="utf-8").splitlines()
         if line.strip()
     ]
     frames = {
