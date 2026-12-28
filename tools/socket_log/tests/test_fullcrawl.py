@@ -57,6 +57,26 @@ class FullcrawlTests(unittest.TestCase):
         self.assertTrue(any("1/2 acc hết hạn" in line and "--only 'a@example.com'" in line
                             for line in lines))
 
+    def test_no_guild_continues_and_is_reported(self):
+        emails = ["a@example.com", "b@example.com"]
+        procs = [Mock(stdout=[], wait=Mock(return_value=fullcrawl.auth.NO_GUILD_EXIT)),
+                 Mock(stdout=[], wait=Mock(return_value=0))]
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(sys, "argv", ["fullcrawl", "auth.json", "--no-dump",
+                                           "--fail-fast", "--event-start", "261207"]), \
+                patch.object(fullcrawl, "LOG_DIR", Path(tmp)), \
+                patch.object(fullcrawl, "load_accounts", return_value=({}, emails)), \
+                patch.object(fullcrawl, "select_account"), \
+                patch("subprocess.Popen", side_effect=procs) as popen, \
+                patch.object(fullcrawl, "log") as log, \
+                self.assertRaises(SystemExit) as exc:
+            fullcrawl.main()
+        self.assertEqual(exc.exception.code, 1)
+        self.assertEqual(popen.call_count, 2)
+        lines = [call.args[0] for call in log.call_args_list]
+        self.assertTrue(any("1/2 acc chưa có guild" in line and "--only 'a@example.com'" in line
+                            for line in lines))
+
     def test_default_event_uses_calendar_during_round(self):
         with patch.object(sys, "argv", ["fullcrawl", "auth.json", "--dry-run"]), \
                 patch.object(fullcrawl, "event_day", return_value="261207"), \

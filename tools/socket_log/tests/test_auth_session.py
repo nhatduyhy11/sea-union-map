@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from browser.auth import (
     AUTO_LOGIN_PATH,
+    NO_GUILD_EXIT,
     TOKEN_EXPIRED_EXIT,
     SelectedAuth,
     is_token_expired,
@@ -78,10 +79,16 @@ class TokenExpiryTests(unittest.IsolatedAsyncioTestCase):
             SimpleNamespace(status=401, url="https://sdk.example.invalid/other")))
 
     async def test_wait_login_stops_immediately(self):
-        router = SimpleNamespace(login_done_ms=None, token_expired=True)
+        router = SimpleNamespace(login_done_ms=None, token_expired=True, no_guild=False)
         with self.assertRaises(SystemExit) as exc:
             await asyncio.wait_for(wait_login(None, router, Path(), 180), timeout=5)
         self.assertEqual(exc.exception.code, TOKEN_EXPIRED_EXIT)
+
+    async def test_wait_login_stops_without_guild(self):
+        router = SimpleNamespace(login_done_ms=None, token_expired=False, no_guild=True)
+        with self.assertRaises(SystemExit) as exc:
+            await asyncio.wait_for(wait_login(None, router, Path(), 180), timeout=5)
+        self.assertEqual(exc.exception.code, NO_GUILD_EXIT)
 
 
 class SessionTests(unittest.IsolatedAsyncioTestCase):

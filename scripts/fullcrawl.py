@@ -9,6 +9,7 @@ fresh-auth crawl qua ``tools/socket_log/sea_socket/crawler.py`` — cùng flow
 - Account lỗi validation (thiếu access_token, username lệch key…) SKIP trước
   khi mở browser — dùng lại rule chọn account của ``browser/auth.py``.
 - Token hết hạn ghi EXPIRED và luôn sang lượt kế, kể cả với ``--fail-fast``.
+- Acc chưa có guild ghi NO_GUILD, cũng luôn sang lượt kế.
 - Crawl fail ghi FAIL rồi sang lượt kế, trừ khi ``--fail-fast``.
 - Cuối chạy in bảng tổng kết + list acc cần lấy lại token + cảnh báo các acc cùng server (lượt ghi sau đè
   file ``<server>.json`` của lượt trước).
@@ -100,7 +101,7 @@ def load_accounts(path: Path) -> tuple[object, list[str]]:
 def crawl_one(email: str, auth_path: Path, dump_out: Path | None, *,
               headless: bool, timeout_min: float,
               event_start: str) -> tuple[str, str | None]:
-    """Chạy 1 lượt crawler, stream stdout kèm prefix; trả (DONE|FAIL|EXPIRED, server)."""
+    """Chạy 1 lượt crawler, stream stdout kèm prefix; trả (DONE|FAIL|EXPIRED|NO_GUILD, server)."""
     cmd = [sys.executable, str(CRAWLER),
            "--auth-json", str(auth_path), "--acc", email,
            "--event-start", event_start]
@@ -142,6 +143,10 @@ def crawl_one(email: str, auth_path: Path, dump_out: Path | None, *,
         log(colorize(f"===== EXPIRED acc: {email} — token hết hạn, skip ({elapsed}) =====",
                      FAIL_RED))
         return "EXPIRED", server
+    if returncode == auth.NO_GUILD_EXIT:
+        log(colorize(f"===== NO_GUILD acc: {email} — acc chưa có guild, skip ({elapsed}) =====",
+                     FAIL_RED))
+        return "NO_GUILD", server
     if returncode != 0:
         log(colorize(f"===== FAIL  acc: {email} — exit {returncode} ({elapsed}) =====",
                      FAIL_RED))
@@ -273,10 +278,14 @@ def main() -> None:
             if expired:
                 log(f"{len(expired)}/{len(results)} acc hết hạn token — đăng nhập lại, " +
                     f"cập nhật auth JSON rồi chạy: --only '{','.join(expired)}'")
+            no_guild = [email for email, status, _ in results if status == "NO_GUILD"]
+            if no_guild:
+                log(f"{len(no_guild)}/{len(results)} acc chưa có guild — vào guild " +
+                    f"rồi chạy: --only '{','.join(no_guild)}'")
             failed = sum(1 for _, status, _ in results if status == "FAIL")
             if failed:
                 log(f"{failed}/{len(results)} lượt FAIL — xem log từng lượt ở trên.")
-            if failed or expired:
+            if failed or expired or no_guild:
                 sys.exit(1)
         finally:
             _log_file = None

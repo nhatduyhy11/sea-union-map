@@ -12,7 +12,7 @@ from browser.ws_inject import SEND_FRAME_JS
 from capture.frames import FrameWriter
 from core import decode as protocol_decode
 from core import protocol as core_protocol
-from core.protocol import PLAYER_MODULE
+from core.protocol import GUILD_MODULE, OWN_GUILD_REPLY_CMD, PLAYER_MODULE
 from playwright.async_api import Page, WebSocket
 
 from sea_socket import protocol
@@ -51,6 +51,7 @@ class CrawlRouter:
         self.map_snapshot: MapSnapshot | None = None
         self.login_done_ms: int | None = None  # writer ms of first R 0x72/0x0002
         self.token_expired: bool = False  # SDK auto-login rejected the saved token
+        self.no_guild: bool = False  # guildless characters never get 0x72/0x0002
         self.briefs: dict[str, Brief] = {}
         self.node_states: dict[int, NodeState] = {}
         self.board_bodies: dict[tuple[int, int], tuple[bytes, bool]] = {}
@@ -110,6 +111,11 @@ class CrawlRouter:
                     for brief in parse_player_briefs(body):
                         if brief.get("id") is not None:
                             self.briefs[str(brief["id"])] = brief
+                elif module == GUILD_MODULE and cmd == OWN_GUILD_REPLY_CMD:
+                    # An unreadable body decodes to [] and must not count as guildless.
+                    fields = decode_fields(body) if header["status"] == 0 else []
+                    if fields and all(field != 2 for field, _wire, _value in fields):
+                        self.no_guild = True
         except Exception as exc:  # noqa: BLE001 — a router bug must never kill the session
             print(f"[route] frame handling failed: {exc}", flush=True)
 

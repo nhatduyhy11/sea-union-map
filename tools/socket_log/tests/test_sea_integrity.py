@@ -40,6 +40,17 @@ def detail_body(faction: int, with_guild: bool = True) -> bytes:
 
 
 class RouterTests(unittest.IsolatedAsyncioTestCase):
+    def test_own_guild_reply_without_info_sets_no_guild(self):
+        for name, body, expected in (
+            ("guildless", b"\x08\x00\x2a\x02\x08\x01", True),
+            ("in guild", b"\x08\x00\x12\x02\x08\x01\x1a\x02\x08\x01", False),
+            ("unreadable", b"\xff", False),
+        ):
+            with self.subTest(name):
+                router = CrawlRouter(cast(FrameWriter, create_autospec(FrameWriter, instance=True)))
+                router.route("R", response(1, 0x24, 0x0012, body))
+                self.assertIs(router.no_guild, expected)
+
     async def test_unrelated_replies_leave_request_pending(self):
         for module, cmd, wrong_module, wrong_cmd in (
             (0x72, 0x24, 0x24, 0x34),

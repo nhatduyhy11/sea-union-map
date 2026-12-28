@@ -13,6 +13,7 @@ SDK_URL = "https://h5sdk.joynetgame.com/"
 AUTH_NAVIGATION_TIMEOUT_MS = 60_000
 AUTO_LOGIN_PATH = "/service/user/h5_auto_login"
 TOKEN_EXPIRED_EXIT = 3  # crawler exit code; 1 = other failure, 2 = argparse
+NO_GUILD_EXIT = 4  # crawler exit code: the character is not in a guild
 
 RESTORE_JS = """({data}) => {
     for (const [key, value] of Object.entries(data)) {

@@ -16,9 +16,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import NoReturn, cast
 
+from browser.auth import NO_GUILD_EXIT, TOKEN_EXPIRED_EXIT
 from playwright.async_api import Page
 
-from browser.auth import TOKEN_EXPIRED_EXIT
 from sea_socket import event_cache, protocol
 from sea_socket.crawl import board_codec
 from sea_socket.crawl import briefs as crawl_briefs
@@ -92,6 +92,9 @@ async def wait_login(page: Page, router: CrawlRouter, out_dir: Path,
         if router.token_expired:
             print("[auth] token expired: SDK auto-login returned 401", flush=True)
             raise SystemExit(TOKEN_EXPIRED_EXIT)
+        if router.no_guild:
+            print("[guild] character is not in a guild: sea data unavailable", flush=True)
+            raise SystemExit(NO_GUILD_EXIT)
         await asyncio.sleep(0.2)
     if router.login_done_ms is None:
         await fail_with_screenshot(page, out_dir, "no-login",
