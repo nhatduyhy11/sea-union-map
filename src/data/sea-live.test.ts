@@ -120,7 +120,7 @@ test("playerBoard keeps server top-200 order and joins brief names", () => {
   // Row 1 = server hạng 1, có phe, tên từ brief hoặc #id (player không có brief).
   const top = playerBoard[0];
   assert.equal(top.rank, 1);
-  assert.ok(Object.values(factionDir).includes(top.faction));
+  assert.ok(Object.values(factionDir).includes(top.faction!));
   assert.match(top.name, /^(#|\S)/);
   // Thiếu brief thì đúng hợp đồng là #<id>, không được drop row.
   for (const row of playerBoard)
@@ -194,4 +194,33 @@ test("buildLiveData attaches the node boss by game id", () => {
   assert.equal(withBoss.find((node) => node.id === "1-23")?.monsterId, 1001);
   // Cụm không có bảng boss → node không có boss.
   assert.ok(islands.every((node) => node.monsterId === undefined));
+});
+
+test("playerBoard retains rank, score and event guild when a player has no faction", () => {
+  const dump: SeaLiveDump = {
+    ...liveDump,
+    playerBoard: [
+      [47, 81749827, 2951342, 0],
+      [93, 81709719, 658497, null],
+    ],
+    guildRoster: { "81749827": "8170011", "81709719": "8170011" },
+    briefs: {
+      "81749827": { name: "FMBảo", guildId: "other" },
+      "81709719": { name: "FMSAKY" },
+    },
+  };
+  const rows = buildLiveData(dump).playerBoard;
+  assert.deepEqual(
+    rows.map(({ rank, playerId, score, faction, guildId }) => [
+      rank,
+      playerId,
+      score,
+      faction,
+      guildId,
+    ]),
+    [
+      [47, "81749827", 2951342, null, "8170011"],
+      [93, "81709719", 658497, null, "8170011"],
+    ]
+  );
 });

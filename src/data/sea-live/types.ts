@@ -27,8 +27,8 @@ export interface ServerGuildRow {
   server?: number;
 }
 
-// Row BXH server đã resolve phe (row phe không xác định bị bỏ khi join).
-export type LivePlayerRow = ServerPlayerRow & { faction: string };
+// Row BXH server giữ nguyên khi không còn phe.
+export type LivePlayerRow = ServerPlayerRow;
 
 // Kết quả join một dump → model UI. Hàm thuần: đổi cụm/ngày là gọi lại với
 // dump khác (store dataset), không còn hằng module-level.

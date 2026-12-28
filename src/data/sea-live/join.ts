@@ -127,16 +127,15 @@ function buildContributions(
   });
 }
 
-// BXH điểm server (top-200): rank + điểm là truth, tên/phe ghép từ
-// brief + factionDir. Row phe không xác định (mất base) bị bỏ — không render được.
+// BXH điểm server giữ mọi dòng và điểm, kể cả người đã rời phe.
+// dump playerBoard có campId 0/null thì hiển thị không có phe.
 function buildPlayerBoard(
   dump: SeaLiveDump,
   factionDir: Record<number, string>
 ): LivePlayerRow[] {
-  return dump.playerBoard.flatMap(([rank, playerId, score, camp]) => {
-    const faction = camp !== null ? factionDir[camp] : undefined;
-    if (!faction) return [];
-    return [{ rank, faction, score, ...playerInfo(dump, playerId) }];
+  return dump.playerBoard.map(([rank, playerId, score, camp]) => {
+    const faction = camp !== null ? (factionDir[camp] ?? null) : null;
+    return { rank, faction, score, ...playerInfo(dump, playerId) };
   });
 }
 

@@ -7,9 +7,11 @@ import type { SeaSnapshot } from "./sea-live/dump";
 
 test("all migrated snapshots join their own event cache without losing server rows", async () => {
   const root = new URL("./snapshots/", import.meta.url);
-  for (const day of (await readdir(root)).filter((day) => /^\d{6}$/.test(day))) {
-    for (const file of (await readdir(new URL(`${day}/`, root))).filter((file) =>
-      /^\d+\.json$/.test(file)
+  for (const day of (await readdir(root)).filter((day) =>
+    /^\d{6}$/.test(day)
+  )) {
+    for (const file of (await readdir(new URL(`${day}/`, root))).filter(
+      (file) => /^\d+\.json$/.test(file)
     )) {
       const snapshot: SeaSnapshot = JSON.parse(
         await readFile(new URL(`${day}/${file}`, root), "utf8")
@@ -21,12 +23,7 @@ test("all migrated snapshots join their own event cache without losing server ro
         live.contributions.length,
         snapshot.nodeRows.filter((row) => live.factionDir[row[3]]).length
       );
-      assert.equal(
-        live.playerBoard.length,
-        snapshot.playerBoard.filter(
-          (row) => row[3] !== null && live.factionDir[row[3]]
-        ).length
-      );
+      assert.equal(live.playerBoard.length, snapshot.playerBoard.length);
       for (const row of live.contributions) {
         if (!dump.briefs[row.playerId])
           assert.equal(row.name, `#${row.playerId}`);
