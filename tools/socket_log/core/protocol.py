@@ -22,6 +22,7 @@ PLAYER_MODULE = 0x0D
 PLAYER_BRIEF_CMD = 0x001F  # request: packed player ids
 PLAYER_BRIEF_LIST_CMD = 0x0020  # response: repeated brief
 GUILD_MODULE = 0x24
+OWN_GUILD_REPLY_CMD = 0x0012  # own guild at boot: f2 = guild info, absent when guildless
 GUILD_BRIEF_CMD = 0x0035  # request: one guild id
 GUILD_BRIEF_LIST_CMD = 0x0036  # response: f3 = guild info; guild id only via request seq
 INJECT_SEQ = 0xF0  # seq byte for injected requests; server echoes it, client ignores strays

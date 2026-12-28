@@ -40,6 +40,17 @@ def detail_body(faction: int, with_guild: bool = True) -> bytes:
 
 
 class RouterTests(unittest.IsolatedAsyncioTestCase):
+    def test_own_guild_reply_without_info_sets_no_guild(self):
+        for name, body, expected in (
+            ("guildless", b"\x08\x00\x2a\x02\x08\x01", True),
+            ("in guild", b"\x08\x00\x12\x02\x08\x01\x1a\x02\x08\x01", False),
+            ("unreadable", b"\xff", False),
+        ):
+            with self.subTest(name):
+                router = CrawlRouter(cast(FrameWriter, create_autospec(FrameWriter, instance=True)))
+                router.route("R", response(1, 0x24, 0x0012, body))
+                self.assertIs(router.no_guild, expected)
+
     async def test_unrelated_replies_leave_request_pending(self):
         for module, cmd, wrong_module, wrong_cmd in (
             (0x72, 0x24, 0x24, 0x34),
@@ -122,7 +133,7 @@ class FactionTests(unittest.IsolatedAsyncioTestCase):
             _ = target.write_text("existing")
             with self.assertRaisesRegex(RuntimeError, "faction 1"):
                 _ = await fetch_faction_details(cast(Page, object()), router, Path(tmp))
-            self.assertEqual(target.read_text(), "existing")
+            self.assertEqual(target.read_text(encoding="utf-8"), "existing")
             self.assertEqual(router.inject.await_count, 6)
 
 
@@ -164,12 +175,12 @@ class ExportTests(unittest.TestCase):
             }):
                 with self.assertRaisesRegex(SystemExit, "faction 3"):
                     _ = dump_run(root, config=root / "config.json", out=target)
-                self.assertEqual(target.read_text(), "existing snapshot")
-                rosters = cast(dict[str, FactionDetail], json.loads((root / "guild-scores.json").read_text()))
+                self.assertEqual(target.read_text(encoding="utf-8"), "existing snapshot")
+                rosters = cast(dict[str, FactionDetail], json.loads((root / "guild-scores.json").read_text(encoding="utf-8")))
                 rosters["3"]["guilds"] = [{"guild_id": 100, "score": 10}]
                 _ = (root / "guild-scores.json").write_text(json.dumps(rosters))
                 _ = dump_run(root, config=root / "config.json", out=target)
-                exported = cast(dict[str, dict[str, object]], json.loads(target.read_text()))
+                exported = cast(dict[str, dict[str, object]], json.loads(target.read_text(encoding="utf-8")))
                 self.assertEqual(exported["factionGuilds"]["3"], [[100, 10]])
                 self.assertEqual(list(root.glob(".output.json.*")), [])
 

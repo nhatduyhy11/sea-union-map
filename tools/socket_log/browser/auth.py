@@ -6,11 +6,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from playwright.async_api import BrowserContext, Page
+from playwright.async_api import BrowserContext, Page, Response
 from playwright.async_api import Error as PlaywrightError
 
 SDK_URL = "https://h5sdk.joynetgame.com/"
 AUTH_NAVIGATION_TIMEOUT_MS = 60_000
+AUTO_LOGIN_PATH = "/service/user/h5_auto_login"
+TOKEN_EXPIRED_EXIT = 3  # crawler exit code; 1 = other failure, 2 = argparse
+NO_GUILD_EXIT = 4  # crawler exit code: the character is not in a guild
 
 RESTORE_JS = """({data}) => {
     for (const [key, value] of Object.entries(data)) {
@@ -88,6 +91,11 @@ async def restore_auth(context: BrowserContext, auth: SelectedAuth) -> Page:
         raise ValueError("SDK storage readback does not match selected account")
     print("[auth] SDK storage restored; selected account readback matches", flush=True)
     return page
+
+
+def is_token_expired(response: Response) -> bool:
+    """The SDK shows "Xác minh quá hạn, đăng nhập lại" when auto-login gets a 401."""
+    return response.status == 401 and urlsplit(response.url).path == AUTO_LOGIN_PATH
 
 
 async def verify_game_account(page: Page, auth: SelectedAuth) -> None:

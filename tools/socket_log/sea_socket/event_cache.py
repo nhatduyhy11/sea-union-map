@@ -138,13 +138,13 @@ def supplement_briefs(info: dict, players: list[dict]) -> dict:
 
 
 def info_from_run(crawl: Path, event_start: str, server: str) -> dict:
-    snapshot = json.loads((crawl / "map-snapshot.json").read_text())
+    snapshot = json.loads((crawl / "map-snapshot.json").read_text(encoding="utf-8"))
     roster = {
         str(pid): str(gid)
         for gid, members in snapshot["guild_roster"].items()
         for pid in members
     }
-    guilds = json.loads((crawl / "guild-names.json").read_text())
+    guilds = json.loads((crawl / "guild-names.json").read_text(encoding="utf-8"))
     data = {
         "guildRoster": roster,
         "guildNames": {gid: b["name"] for gid, b in guilds.items() if b.get("name")},
@@ -153,7 +153,7 @@ def info_from_run(crawl: Path, event_start: str, server: str) -> dict:
         },
         "briefs": {},
     }
-    for line in (crawl / "players.jsonl").read_text().splitlines():
+    for line in (crawl / "players.jsonl").read_text(encoding="utf-8").splitlines():
         b = json.loads(line)
         if not b.get("name"):
             continue
@@ -165,5 +165,5 @@ def info_from_run(crawl: Path, event_start: str, server: str) -> dict:
         if b.get("guild_name") and b.get("guild_id"):
             data["guildNames"].setdefault(str(b["guild_id"]), b["guild_name"])
         data["briefs"][str(b["id"])] = entry
-    meta = json.loads((crawl / "meta.json").read_text())
+    meta = json.loads((crawl / "meta.json").read_text(encoding="utf-8"))
     return normalize_info(event_start, server, meta["started_at"], data)

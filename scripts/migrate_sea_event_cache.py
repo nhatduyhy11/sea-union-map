@@ -23,7 +23,7 @@ from sea_socket.event_cache import (
 def migrate(write=False):
     rounds = re.search(
         r"EVENT_ROUNDS = \[(.*?)\]",
-        (REPO / "src/data/eventCalendar.ts").read_text(),
+        (REPO / "src/data/eventCalendar.ts").read_text(encoding="utf-8"),
         re.DOTALL,
     )[1]
     rounds = re.findall(r'"(\d{6})"', rounds)
@@ -50,15 +50,15 @@ def migrate(write=False):
         elif p.name == "sea-live.json":
             # Bundled live is explicitly the LIVE_SERVER dataset.
             server = re.search(
-                r'LIVE_SERVER = "(\d+)"', (REPO / "src/data/snapshots.ts").read_text()
+                r'LIVE_SERVER = "(\d+)"', (REPO / "src/data/snapshots.ts").read_text(encoding="utf-8")
             )[1]
-            d = json.loads(p.read_text())
+            d = json.loads(p.read_text(encoding="utf-8"))
             matches = [
                 (e, sv)
                 for q, e, sv in sources
                 if q.parent.parent.name == "snapshots"
                 and sv == server
-                and json.loads(q.read_text()) == d
+                and json.loads(q.read_text(encoding="utf-8")) == d
             ]
             event = d.get("eventStart") or (
                 matches[0][0] if len(set(matches)) == 1 else None
@@ -72,11 +72,11 @@ def migrate(write=False):
             raise ValueError(f"Unknown dump identity: {p}")
     dev = REPO / "public/sea-live-dev.json"
     if dev.exists():
-        d = json.loads(dev.read_text())
+        d = json.loads(dev.read_text(encoding="utf-8"))
         matches = [
             (e, sv)
             for q, e, sv in sources
-            if q.parent.parent.name == "snapshots" and json.loads(q.read_text()) == d
+            if q.parent.parent.name == "snapshots" and json.loads(q.read_text(encoding="utf-8")) == d
         ]
         identity = (
             (d["eventStart"], d["server"])
@@ -90,7 +90,7 @@ def migrate(write=False):
         sources.append((dev, *identity))
     groups = defaultdict(list)
     for p, event, server in sources:
-        groups[event, server].append((p, json.loads(p.read_text())))
+        groups[event, server].append((p, json.loads(p.read_text(encoding="utf-8"))))
     caches, updates = [], []
     conflicts = defaultdict(int)
     for (event, server), entries in sorted(groups.items()):
@@ -137,7 +137,7 @@ def migrate(write=False):
         )
         boss_old = REPO / "src/data/node-bosses" / event / f"{server}.json"
         boss_new = ROOT / event / server / "bosses.json"
-        boss = json.loads((boss_old if boss_old.exists() else boss_new).read_text())
+        boss = json.loads((boss_old if boss_old.exists() else boss_new).read_text(encoding="utf-8"))
         if not boss or any(
             not k.isdigit() or not isinstance(v, int) for k, v in boss.items()
         ):

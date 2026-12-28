@@ -67,11 +67,11 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
 from playwright.async_api import Error as PlaywrightError
-from playwright.async_api import Page, WebSocket, async_playwright
+from playwright.async_api import Page, Response, WebSocket, async_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from browser.auth import load_auth, verify_game_account
+from browser.auth import is_token_expired, load_auth, verify_game_account
 from browser.process_guard import acquire_profile_lock, release_profile_lock
 from browser.session import open_game_session
 from capture.frames import FrameWriter
@@ -219,9 +219,18 @@ async def main() -> None:
             print(f"[ws open] {ws.url}", flush=True)
             router.attach(ws, ws.url)
 
+        def on_response(response: Response) -> None:
+            if is_token_expired(response):
+                router.token_expired = True
+
+        def on_page(page: Page) -> None:
+            page.on("websocket", on_websocket)
+            if auth is not None:  # a persistent profile can still log in by hand
+                page.on("response", on_response)
+
         async with async_playwright() as playwright, open_game_session(
             playwright, profile=profile, url=args.url,
-            on_page=lambda p: p.on("websocket", on_websocket),
+            on_page=on_page,
             browser=args.browser, headless=args.headless,
             width=args.width, height=args.height,
             auth=auth,
