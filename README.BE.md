@@ -110,6 +110,8 @@ uv run python scripts/fullcrawl.py /path/to/auth.json
 #    log START/DONE/FAIL kèm timestamp trước/sau từng lượt (START/DONE xanh,
 #    FAIL đỏ trên tty), tổng kết cuối; bản sao không màu ghi
 #    .tmp/fullcrawl.<yymmdd_HHMMSS>.log mỗi lần chạy.
+#    Acc hết hạn token (SDK auto-login trả 401) ghi EXPIRED, skip ngay và liệt kê
+#    ở tổng kết kèm --only để chạy lại; --fail-fast không dừng vì EXPIRED.
 #    Acc lỗi validation bị SKIP trước khi mở browser; lượt FAIL không chặn
 #    lượt kế (dừng cả loạt: --fail-fast; kill lượt treo: --timeout-min N).
 #    --dry-run list acc + validation; --only 'a@x.com,b@x.com' chọn acc;

@@ -18,9 +18,17 @@ from playwright.async_api import async_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from browser.auth import SelectedAuth, select_account, verify_game_account
+from browser.auth import (
+    AUTO_LOGIN_PATH,
+    TOKEN_EXPIRED_EXIT,
+    SelectedAuth,
+    is_token_expired,
+    select_account,
+    verify_game_account,
+)
 from browser.session import open_game_session
 from browser.ws_inject import SEND_FRAME_JS
+from sea_socket.crawl.phases import wait_login
 
 GAME_URL = "https://hauntedroomvnh5.joynetgame.com/"
 ACCOUNTS = ("a@example.invalid", "b@example.invalid")
@@ -59,6 +67,21 @@ class AuthSelectionTests(unittest.TestCase):
         self.assertEqual(
             selected[key]["value"],
             {"username": ACCOUNTS[0], "access_token": "synthetic"})
+
+
+class TokenExpiryTests(unittest.IsolatedAsyncioTestCase):
+    def test_only_auto_login_401_counts(self):
+        url = f"https://sdk.example.invalid{AUTO_LOGIN_PATH}"
+        self.assertTrue(is_token_expired(SimpleNamespace(status=401, url=url + "?v=1")))
+        self.assertFalse(is_token_expired(SimpleNamespace(status=200, url=url)))
+        self.assertFalse(is_token_expired(
+            SimpleNamespace(status=401, url="https://sdk.example.invalid/other")))
+
+    async def test_wait_login_stops_immediately(self):
+        router = SimpleNamespace(login_done_ms=None, token_expired=True)
+        with self.assertRaises(SystemExit) as exc:
+            await asyncio.wait_for(wait_login(None, router, Path(), 180), timeout=5)
+        self.assertEqual(exc.exception.code, TOKEN_EXPIRED_EXIT)
 
 
 class SessionTests(unittest.IsolatedAsyncioTestCase):

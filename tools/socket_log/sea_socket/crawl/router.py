@@ -50,6 +50,7 @@ class CrawlRouter:
         self.seq: int = 0xF0  # INJECT_SEQ convention: game client ignores these replies
         self.map_snapshot: MapSnapshot | None = None
         self.login_done_ms: int | None = None  # writer ms of first R 0x72/0x0002
+        self.token_expired: bool = False  # SDK auto-login rejected the saved token
         self.briefs: dict[str, Brief] = {}
         self.node_states: dict[int, NodeState] = {}
         self.board_bodies: dict[tuple[int, int], tuple[bytes, bool]] = {}
